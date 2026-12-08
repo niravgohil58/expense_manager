@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -78,30 +79,12 @@ Future<void> main() async {
       ? AdsController.mobile()
       : AdsController.disabled();
 
-  final runAdsBootstrap =
-      adsController.isSupported && firebaseAuthSupportedPlatform;
-  debugPrint(
-    '[ExpenseAds] main: runAdsBootstrap=$runAdsBootstrap '
-    '(mobile=${adsController.isSupported}, firebasePlatform=$firebaseAuthSupportedPlatform)',
-  );
-  if (runAdsBootstrap) {
-    await adsController.bootstrap();
-  }
-  debugPrint('[ExpenseAds] main: after ads bootstrap');
-
-  if (Platform.isAndroid || Platform.isIOS) {
-    await LocalNotificationService.instance.initialize();
-    await LocalNotificationService.instance.rescheduleAllFromPrefs(appPreferences);
-  }
-
-  // In-app purchases
-  final purchaseService = PurchaseService(appPreferences: appPreferences);
-  await purchaseService.init();
-
-  // If user already purchased "Remove Ads", suppress ads immediately.
+  // Paying users never start the ads SDK (no consent form, no ad requests).
   if (appPreferences.adsRemoved) {
     adsController.disableAllAds();
   }
+
+  final purchaseService = PurchaseService(appPreferences: appPreferences);
 
   runApp(MyApp(
     appPreferences: appPreferences,
@@ -109,6 +92,47 @@ Future<void> main() async {
     adsController: adsController,
     purchaseService: purchaseService,
   ));
+
+  // Network- and plugin-bound setup runs after the first frame so a slow
+  // connection can never hold the app on the splash screen.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_initAfterFirstFrame(
+      appPreferences: appPreferences,
+      adsController: adsController,
+      purchaseService: purchaseService,
+    ));
+  });
+}
+
+Future<void> _initAfterFirstFrame({
+  required AppPreferences appPreferences,
+  required AdsController adsController,
+  required PurchaseService purchaseService,
+}) async {
+  if (Platform.isAndroid || Platform.isIOS) {
+    try {
+      await LocalNotificationService.instance.initialize();
+      await LocalNotificationService.instance
+          .rescheduleAllFromPrefs(appPreferences);
+    } catch (e, st) {
+      debugPrint('[Startup] notifications init failed: $e\n$st');
+    }
+  }
+
+  try {
+    await purchaseService.init();
+  } catch (e, st) {
+    debugPrint('[Startup] purchase init failed: $e\n$st');
+  }
+
+  // Re-check after purchase init: a restored purchase may have just landed.
+  final runAdsBootstrap = adsController.isSupported &&
+      firebaseAuthSupportedPlatform &&
+      !appPreferences.adsRemoved;
+  debugPrint('[ExpenseAds] startup: runAdsBootstrap=$runAdsBootstrap');
+  if (runAdsBootstrap) {
+    await adsController.bootstrap();
+  }
 }
 
 ThemeData _themeForLockOverlay(ThemeMode mode) {

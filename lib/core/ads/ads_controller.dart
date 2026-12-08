@@ -65,6 +65,10 @@ class AdsController extends ChangeNotifier {
   int get nativeInsertAfterItems => _snapshot.nativeListInsertAfterItems;
 
   Future<void> bootstrap() async {
+    if (_adsRemoved) {
+      debugPrint('[ExpenseAds] bootstrap skipped: ads removed');
+      return;
+    }
     if (!_supported) {
       notifyListeners();
       return;
@@ -118,6 +122,9 @@ class AdsController extends ChangeNotifier {
       debugPrint('[ExpenseAds] Remote Config setup failed: $e\n$st');
       _snapshot = AdsRemoteSnapshot.disabled();
     }
+
+    // The user may have bought "Remove Ads" while Remote Config was loading.
+    if (_adsRemoved) return;
 
     try {
       await _requestConsentIfRequired();

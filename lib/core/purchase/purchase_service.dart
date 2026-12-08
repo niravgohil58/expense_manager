@@ -40,6 +40,19 @@ class PurchaseService {
   ///
   /// Safe to call on unsupported platforms (desktop) — silently no-ops.
   Future<void> init() async {
+    try {
+      await _init();
+    } finally {
+      if (!_ready.isCompleted) _ready.complete();
+    }
+  }
+
+  final Completer<void> _ready = Completer<void>();
+
+  /// Completes once [init] has finished (successfully or not).
+  Future<void> get ready => _ready.future;
+
+  Future<void> _init() async {
     if (!Platform.isAndroid && !Platform.isIOS) {
       debugPrint('[PurchaseService] init: unsupported platform, skipping.');
       return;

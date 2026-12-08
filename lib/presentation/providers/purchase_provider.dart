@@ -23,6 +23,11 @@ class PurchaseProvider extends ChangeNotifier {
     _adsRemoved = _prefs.adsRemoved;
     _purchaseState = _adsRemoved ? PurchaseState.purchased : PurchaseState.idle;
 
+    // Store setup runs after the first frame; refresh price/availability then.
+    _service.ready.then((_) {
+      if (!_disposed) notifyListeners();
+    });
+
     // Listen for purchase results from the service.
     _sub = _service.purchaseResultStream.listen((event) {
       switch (event) {
@@ -49,6 +54,7 @@ class PurchaseProvider extends ChangeNotifier {
   StreamSubscription<PurchaseEvent>? _sub;
 
   bool _adsRemoved = false;
+  bool _disposed = false;
   PurchaseState _purchaseState = PurchaseState.idle;
   String? _errorMessage;
 
@@ -76,6 +82,8 @@ class PurchaseProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    // The product loads after the first frame; wait for it on early taps.
+    await _service.ready;
     final started = await _service.buyRemoveAds();
     if (!started) {
       _purchaseState = PurchaseState.error;
@@ -103,6 +111,7 @@ class PurchaseProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    await _service.ready;
     await _service.restorePurchases();
 
     // Give the store stream a moment to deliver results.
@@ -123,6 +132,7 @@ class PurchaseProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _sub?.cancel();
     super.dispose();
   }
