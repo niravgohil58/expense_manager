@@ -2000,6 +2000,24 @@ abstract class AppLocalizations {
   /// **'Unlock'**
   String get lockUnlock;
 
+  /// No description provided for @lockAttemptsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN ({count} attempts left)'**
+  String lockAttemptsLeft(int count);
+
+  /// No description provided for @lockTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts. Try again in {time}.'**
+  String lockTooManyAttempts(String time);
+
+  /// No description provided for @lockWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait {time}'**
+  String lockWait(String time);
+
   /// No description provided for @pinAtLeast4Digits.
   ///
   /// In en, this message translates to:
@@ -2207,7 +2225,7 @@ abstract class AppLocalizations {
   /// No description provided for @listDeleteIncomeConfirmDetail.
   ///
   /// In en, this message translates to:
-  /// **'Remove this \"{category}\" income entry? If deleting would leave an account balance negative, the delete will be blocked.'**
+  /// **'Remove this \"{category}\" income entry? Its amount will be taken back out of the account, even if that makes the balance negative.'**
   String listDeleteIncomeConfirmDetail(String category);
 
   /// No description provided for @listDeleteExpenseConfirmDetail.

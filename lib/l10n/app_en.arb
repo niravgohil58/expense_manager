@@ -415,6 +415,30 @@
   "lockAppLocked": "App locked",
   "lockEnterPinToContinue": "Enter your PIN to continue",
   "lockUnlock": "Unlock",
+  "lockAttemptsLeft": "Incorrect PIN ({count} attempts left)",
+  "@lockAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockTooManyAttempts": "Too many incorrect attempts. Try again in {time}.",
+  "@lockTooManyAttempts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lockWait": "Wait {time}",
+  "@lockWait": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pinAtLeast4Digits": "PIN must be at least 4 digits",
   "pinDoNotMatch": "PINs do not match",
   "pinDescription": "Choose a numeric PIN (stored securely on device). Used when app lock is enabled.",
@@ -456,7 +480,7 @@
   "listNoIncomeToShow": "No income to show",
   "listNoExpenseMatches": "No expenses match your filters",
   "listNoExpenseToShow": "No expenses to show",
-  "listDeleteIncomeConfirmDetail": "Remove this \"{category}\" income entry? If deleting would leave an account balance negative, the delete will be blocked.",
+  "listDeleteIncomeConfirmDetail": "Remove this \"{category}\" income entry? Its amount will be taken back out of the account, even if that makes the balance negative.",
   "@listDeleteIncomeConfirmDetail": {
     "placeholders": {
       "category": {

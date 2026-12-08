@@ -1031,6 +1031,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String get lockUnlock => 'திறக்கவும்';
 
   @override
+  String lockAttemptsLeft(int count) {
+    return 'Incorrect PIN ($count attempts left)';
+  }
+
+  @override
+  String lockTooManyAttempts(String time) {
+    return 'Too many incorrect attempts. Try again in $time.';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Wait $time';
+  }
+
+  @override
   String get pinAtLeast4Digits => 'பின் குறைந்தது 4 இலக்கங்கள் இருக்க வேண்டும்';
 
   @override

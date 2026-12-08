@@ -1020,6 +1020,21 @@ class AppLocalizationsMr extends AppLocalizations {
   String get lockUnlock => 'अनलॉक करा';
 
   @override
+  String lockAttemptsLeft(int count) {
+    return 'Incorrect PIN ($count attempts left)';
+  }
+
+  @override
+  String lockTooManyAttempts(String time) {
+    return 'Too many incorrect attempts. Try again in $time.';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Wait $time';
+  }
+
+  @override
   String get pinAtLeast4Digits => 'पिन किमान ४ अंकी असणे आवश्यक आहे';
 
   @override

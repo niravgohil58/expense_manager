@@ -1028,6 +1028,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lockUnlock => 'Desbloquear';
 
   @override
+  String lockAttemptsLeft(int count) {
+    return 'Incorrect PIN ($count attempts left)';
+  }
+
+  @override
+  String lockTooManyAttempts(String time) {
+    return 'Too many incorrect attempts. Try again in $time.';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Wait $time';
+  }
+
+  @override
   String get pinAtLeast4Digits => 'O PIN deve ter pelo menos 4 dígitos';
 
   @override

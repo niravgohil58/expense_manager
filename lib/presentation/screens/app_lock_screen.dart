@@ -21,9 +21,20 @@ class AppLockScreen extends StatefulWidget {
 class _AppLockScreenState extends State<AppLockScreen> {
   final _controller = TextEditingController();
   String? _error;
-  int _failedAttempts = 0;
-  int _lockoutSeconds = 0;
+  DateTime? _lockedUntil;
   Timer? _lockoutTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // A lockout from before the app was closed still applies.
+    final until = context.read<LockProvider>().lockedOutUntil;
+    if (until != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startLockout(until);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -32,23 +43,43 @@ class _AppLockScreenState extends State<AppLockScreen> {
     super.dispose();
   }
 
-  void _startLockoutTimer() {
-    setState(() {
-      _lockoutSeconds = 30;
-      _error = 'Too many incorrect attempts. Please wait 30s.';
-    });
+  bool get _isLockedOut => _lockedUntil != null;
+
+  Duration get _remaining {
+    final until = _lockedUntil;
+    if (until == null) return Duration.zero;
+    final left = until.difference(DateTime.now());
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// "45s" or "4:05".
+  static String _formatRemaining(Duration d) {
+    final total = (d.inMilliseconds / 1000).ceil();
+    if (total < 60) return '${total}s';
+    final m = total ~/ 60;
+    final s = (total % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  void _startLockout(DateTime until) {
     _lockoutTimer?.cancel();
+    _controller.clear();
+    setState(() {
+      _lockedUntil = until;
+      _error = AppLocalizations.of(context)!
+          .lockTooManyAttempts(_formatRemaining(_remaining));
+    });
     _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
       setState(() {
-        if (_lockoutSeconds > 1) {
-          _lockoutSeconds--;
-          _error = 'Too many incorrect attempts. Please wait ${_lockoutSeconds}s.';
+        if (_remaining > Duration.zero) {
+          _error = AppLocalizations.of(context)!
+              .lockTooManyAttempts(_formatRemaining(_remaining));
         } else {
-          _lockoutSeconds = 0;
+          _lockedUntil = null;
           _error = null;
           timer.cancel();
         }
@@ -57,27 +88,25 @@ class _AppLockScreenState extends State<AppLockScreen> {
   }
 
   Future<void> _submit() async {
-    if (_lockoutSeconds > 0) return;
+    if (_isLockedOut) return;
+    final l10n = AppLocalizations.of(context)!;
     final pin = _controller.text.trim();
     if (pin.length < 4) {
-      setState(() => _error = AppLocalizations.of(context)!.lockEnterDigits);
+      setState(() => _error = l10n.lockEnterDigits);
       return;
     }
-    final ok = await context.read<LockProvider>().verifyPin(pin);
+    final result = await context.read<LockProvider>().attemptUnlock(pin);
     if (!mounted) return;
-    if (!ok) {
-      _failedAttempts++;
-      if (_failedAttempts >= 5) {
-        _startLockoutTimer();
-      } else {
+    switch (result) {
+      case PinUnlocked():
+        break;
+      case PinWrong(:final attemptsBeforeLockout):
         setState(() {
-          final remaining = 5 - _failedAttempts;
-          _error = '${AppLocalizations.of(context)!.lockIncorrectPin} ($remaining attempts left)';
+          _error = l10n.lockAttemptsLeft(attemptsBeforeLockout);
           _controller.clear();
         });
-      }
-    } else {
-      _failedAttempts = 0;
+      case PinLockedOut(:final until):
+        _startLockout(until);
     }
   }
 
@@ -107,7 +136,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
               const SizedBox(height: DesignConstants.spacingLg),
               TextField(
                 controller: _controller,
-                enabled: _lockoutSeconds == 0,
+                enabled: !_isLockedOut,
                 obscureText: true,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
@@ -128,10 +157,11 @@ class _AppLockScreenState extends State<AppLockScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _lockoutSeconds > 0 ? null : _submit,
+                  onPressed: _isLockedOut ? null : _submit,
                   child: Text(
-                    _lockoutSeconds > 0
-                        ? 'Wait ${_lockoutSeconds}s'
+                    _isLockedOut
+                        ? AppLocalizations.of(context)!
+                            .lockWait(_formatRemaining(_remaining))
                         : AppLocalizations.of(context)!.lockUnlock,
                   ),
                 ),

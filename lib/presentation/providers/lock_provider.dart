@@ -6,9 +6,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/preferences/app_preferences.dart';
+import '../../core/security/pin_lockout_policy.dart';
 
 const _kPinSha256 = 'app_pin_sha256_b64';
 const _kPinSalt = 'app_pin_salt_b64';
+const _kPinFailures = 'app_pin_failed_attempts';
+const _kPinLockedUntilMs = 'app_pin_locked_until_ms';
+
+/// Outcome of [LockProvider.attemptUnlock].
+sealed class PinAttemptResult {
+  const PinAttemptResult();
+}
+
+final class PinUnlocked extends PinAttemptResult {
+  const PinUnlocked();
+}
+
+final class PinWrong extends PinAttemptResult {
+  const PinWrong(this.attemptsBeforeLockout);
+
+  /// Wrong PINs still allowed before entry is blocked.
+  final int attemptsBeforeLockout;
+}
+
+final class PinLockedOut extends PinAttemptResult {
+  const PinLockedOut(this.until);
+  final DateTime until;
+}
 
 /// Stores a salted PIN hash in secure storage and manages lock lifecycle.
 class LockProvider extends ChangeNotifier with WidgetsBindingObserver {
@@ -28,6 +52,17 @@ class LockProvider extends ChangeNotifier with WidgetsBindingObserver {
   /// Whether PIN hash exists in secure storage.
   bool _hasStoredPin = false;
 
+  /// Consecutive wrong PINs; persisted so killing the app does not reset it.
+  int _failedAttempts = 0;
+  DateTime? _lockedUntil;
+
+  /// When PIN entry is blocked until, or null when it is allowed now.
+  DateTime? get lockedOutUntil {
+    final until = _lockedUntil;
+    if (until == null || !until.isAfter(DateTime.now())) return null;
+    return until;
+  }
+
   bool get sessionUnlocked => _sessionUnlocked;
   bool get needsLockOverlay =>
       _bootstrapDone &&
@@ -42,10 +77,57 @@ class LockProvider extends ChangeNotifier with WidgetsBindingObserver {
       if (_prefs.appLockEnabled && _hasStoredPin) {
         _sessionUnlocked = false;
       }
+      await _loadLockoutState();
+    } catch (e) {
+      debugPrint('[LockProvider] bootstrap failed: $e');
     } finally {
       _bootstrapDone = true;
       notifyListeners();
     }
+  }
+
+  Future<void> _loadLockoutState() async {
+    _failedAttempts =
+        int.tryParse(await _secure.read(key: _kPinFailures) ?? '') ?? 0;
+    final ms = int.tryParse(await _secure.read(key: _kPinLockedUntilMs) ?? '');
+    _lockedUntil =
+        ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> _saveLockoutState() async {
+    await _secure.write(key: _kPinFailures, value: '$_failedAttempts');
+    final until = _lockedUntil;
+    if (until == null) {
+      await _secure.delete(key: _kPinLockedUntilMs);
+    } else {
+      await _secure.write(
+        key: _kPinLockedUntilMs,
+        value: '${until.millisecondsSinceEpoch}',
+      );
+    }
+  }
+
+  Future<void> _resetLockout() async {
+    if (_failedAttempts == 0 && _lockedUntil == null) return;
+    _failedAttempts = 0;
+    _lockedUntil = null;
+    await _saveLockoutState();
+  }
+
+  /// Checks [pin] from the lock screen, enforcing the persisted lockout.
+  Future<PinAttemptResult> attemptUnlock(String pin) async {
+    final blockedUntil = lockedOutUntil;
+    if (blockedUntil != null) return PinLockedOut(blockedUntil);
+
+    if (await verifyPin(pin)) return const PinUnlocked();
+
+    _failedAttempts++;
+    final lockout = pinLockoutFor(_failedAttempts);
+    _lockedUntil = lockout == null ? null : DateTime.now().add(lockout);
+    await _saveLockoutState();
+    final until = _lockedUntil;
+    if (until != null) return PinLockedOut(until);
+    return PinWrong(kPinFreeAttempts - _failedAttempts);
   }
 
   Future<bool> hasStoredPin() async {
@@ -72,6 +154,7 @@ class LockProvider extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> setPin(String pin) async {
+    await _resetLockout();
     if (pin.length < 4) throw ArgumentError('PIN too short');
     final rng = Random.secure();
     final saltBytes = List<int>.generate(16, (_) => rng.nextInt(256));
@@ -87,6 +170,7 @@ class LockProvider extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> clearPinAndDisable() async {
+    await _resetLockout();
     await _secure.delete(key: _kPinSha256);
     await _secure.delete(key: _kPinSalt);
     await _prefs.setAppLockEnabled(false);
@@ -117,6 +201,7 @@ class LockProvider extends ChangeNotifier with WidgetsBindingObserver {
     if (matches) {
       _sessionUnlocked = true;
       _lockOnResume = false;
+      await _resetLockout();
       notifyListeners();
     }
     return matches;

@@ -1017,6 +1017,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockUnlock => 'Unlock';
 
   @override
+  String lockAttemptsLeft(int count) {
+    return 'Incorrect PIN ($count attempts left)';
+  }
+
+  @override
+  String lockTooManyAttempts(String time) {
+    return 'Too many incorrect attempts. Try again in $time.';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Wait $time';
+  }
+
+  @override
   String get pinAtLeast4Digits => 'PIN must be at least 4 digits';
 
   @override
@@ -1126,7 +1141,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String listDeleteIncomeConfirmDetail(String category) {
-    return 'Remove this \"$category\" income entry? If deleting would leave an account balance negative, the delete will be blocked.';
+    return 'Remove this \"$category\" income entry? Its amount will be taken back out of the account, even if that makes the balance negative.';
   }
 
   @override
