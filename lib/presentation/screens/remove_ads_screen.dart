@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
-import '../providers/purchase_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/purchase_provider.dart';
 
 
 /// Screen presenting the "Remove Ads" in-app purchase offer.
@@ -46,7 +46,7 @@ class RemoveAdsScreen extends StatelessWidget {
                           color: AppColors.primary.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.block_rounded,
                           size: 48,
                           color: AppColors.primary,
@@ -165,7 +165,7 @@ class RemoveAdsScreen extends StatelessWidget {
                         ),
                         child: Column(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.check_circle_rounded,
                               color: AppColors.success,
                               size: 48,
@@ -264,7 +264,7 @@ class _RemoveAdsBuyButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textOnPrimary,
-          shape: RoundedRectangleBorder(
+          shape: const RoundedRectangleBorder(
             borderRadius: DesignConstants.borderRadiusMd,
           ),
         ),

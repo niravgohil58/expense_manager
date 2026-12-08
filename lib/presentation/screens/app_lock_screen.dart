@@ -7,8 +7,8 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
-import '../providers/lock_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/lock_provider.dart';
 
 /// Full-screen PIN gate shown when [LockProvider.needsLockOverlay].
 class AppLockScreen extends StatefulWidget {
@@ -120,7 +120,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
           child: Column(
             children: [
               const SizedBox(height: DesignConstants.spacingXl),
-              Icon(Icons.lock_outline, size: 64, color: AppColors.primary),
+              const Icon(Icons.lock_outline, size: 64, color: AppColors.primary),
               const SizedBox(height: DesignConstants.spacingMd),
               Text(
                 AppLocalizations.of(context)!.lockAppLocked,
@@ -147,7 +147,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   labelText: AppLocalizations.of(context)!.pinLabel,
                   errorText: _error,
                   filled: true,
-                  border: OutlineInputBorder(
+                  border: const OutlineInputBorder(
                     borderRadius: DesignConstants.borderRadiusMd,
                   ),
                 ),

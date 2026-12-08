@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-
 import 'package:expense_app/core/ads/ads_controller.dart';
 import 'package:expense_app/core/preferences/app_preferences.dart';
 import 'package:expense_app/core/purchase/purchase_service.dart';
 import 'package:expense_app/main.dart';
 import 'package:expense_app/presentation/providers/auth_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

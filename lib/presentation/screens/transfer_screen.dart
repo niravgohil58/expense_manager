@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/ads/ads_controller.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/settings_provider.dart';
-import '../../l10n/app_localizations.dart';
 
 
 /// Transfer screen for moving money between accounts
@@ -207,7 +208,7 @@ class _TransferScreenState extends State<TransferScreen> {
                 const SizedBox(height: DesignConstants.spacingMd),
 
                 // Arrow Icon
-                Center(
+                const Center(
                   child: Icon(
                     Icons.arrow_downward,
                     color: AppColors.primary,
@@ -253,7 +254,7 @@ class _TransferScreenState extends State<TransferScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today, color: AppColors.primary),
+                        const Icon(Icons.calendar_today, color: AppColors.primary),
                         const SizedBox(width: DesignConstants.spacingMd),
                         Text(
                           '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -286,7 +287,7 @@ class _TransferScreenState extends State<TransferScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textOnPrimary,
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: DesignConstants.borderRadiusMd,
                       ),
                     ),

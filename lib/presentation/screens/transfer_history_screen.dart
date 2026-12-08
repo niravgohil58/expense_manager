@@ -8,10 +8,10 @@ import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
 import '../../data/models/account_model.dart';
 import '../../data/models/transfer_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/settings_provider.dart';
-import '../../l10n/app_localizations.dart';
 
 
 /// Lists recorded transfers (sorted newest first).

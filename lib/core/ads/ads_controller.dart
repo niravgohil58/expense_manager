@@ -164,14 +164,15 @@ class AdsController extends ChangeNotifier {
     ConsentInformation.instance.requestConsentInfoUpdate(
       params,
       () async {
-        ConsentForm.loadAndShowConsentFormIfRequired(
+        // Completion is reported through [completer] in the callback.
+        unawaited(ConsentForm.loadAndShowConsentFormIfRequired(
           (loadAndShowError) {
             if (loadAndShowError != null) {
               debugPrint('[ExpenseAds] ConsentForm error: ${loadAndShowError.message}');
             }
             if (!completer.isCompleted) completer.complete();
           },
-        );
+        ));
       },
       (FormError error) {
         debugPrint('[ExpenseAds] ConsentInfoUpdate error: ${error.message}');
@@ -206,7 +207,7 @@ class AdsController extends ChangeNotifier {
 
   Future<void> preloadInterstitial() async {
     if (!_supported || !_snapshot.showInterstitial) {
-      _interstitial?.dispose();
+      unawaited(_interstitial?.dispose());
       _interstitial = null;
       return;
     }
@@ -277,7 +278,7 @@ class AdsController extends ChangeNotifier {
 
   Future<void> loadAppOpenAd() async {
     if (!_supported || !_snapshot.showAppOpen) {
-      _appOpen?.dispose();
+      unawaited(_appOpen?.dispose());
       _appOpen = null;
       return;
     }

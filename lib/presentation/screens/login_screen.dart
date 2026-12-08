@@ -234,7 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _busy ? null : () => _submitEmailPassword(context),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: DesignConstants.borderRadiusMd,
                       ),
                     ),
@@ -255,7 +255,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _busy ? null : () => _signInGoogle(context),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: DesignConstants.borderRadiusMd,
                       ),
                     ),

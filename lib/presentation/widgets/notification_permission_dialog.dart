@@ -59,7 +59,7 @@ class NotificationPermissionDialog extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: AppColors.textOnPrimary,
-                          shape: RoundedRectangleBorder(
+                          shape: const RoundedRectangleBorder(
                             borderRadius: DesignConstants.borderRadiusSm,
                           ),
                           padding: const EdgeInsets.symmetric(

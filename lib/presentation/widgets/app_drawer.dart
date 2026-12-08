@@ -126,7 +126,7 @@ class AppDrawer extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 vertical: DesignConstants.spacingSm,
               ).copyWith(
                 bottom: DesignConstants.spacingSm + MediaQuery.paddingOf(context).bottom,
@@ -198,7 +198,7 @@ class AppDrawer extends StatelessWidget {
                   builder: (context, purchase, _) {
                     if (purchase.adsRemoved) return const SizedBox.shrink();
                     return ListTile(
-                      leading: Icon(Icons.block_rounded, color: AppColors.accent),
+                      leading: const Icon(Icons.block_rounded, color: AppColors.accent),
                       title: Text(l10n.titleRemoveAds),
                       subtitle: Text(l10n.drawerRemoveAdsSubtitle),
                       onTap: () => push('/remove-ads'),
@@ -233,7 +233,7 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(
+                  leading: const Icon(
                     Icons.waving_hand_outlined,
                     color: AppColors.primary,
                   ),
@@ -266,7 +266,7 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
                   ListTile(
-                    leading: Icon(Icons.star_rate_rounded, color: AppColors.accent),
+                    leading: const Icon(Icons.star_rate_rounded, color: AppColors.accent),
                     title: Text(l10n.drawerRateApp),
                     onTap: () {
                       Navigator.pop(context);

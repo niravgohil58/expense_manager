@@ -1,25 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/localization/l10n_helpers.dart';
 import '../../core/notifications/local_notification_service.dart';
-import '../../core/services/app_update_service.dart';
 import '../../core/preferences/app_preferences.dart';
+import '../../core/services/app_update_service.dart';
 import '../../data/models/account_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/income_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/drawer_host.dart';
+import '../widgets/home/home_cards.dart';
 import '../widgets/notification_permission_dialog.dart';
 import '../widgets/voice_assistant_sheet.dart';
-import '../../l10n/app_localizations.dart';
-import '../../core/localization/l10n_helpers.dart';
 
 /// Home screen with account balances and quick actions
 class HomeScreen extends StatefulWidget {
@@ -233,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: provider.accounts.map((account) {
             return Padding(
               padding: const EdgeInsets.only(bottom: DesignConstants.spacingSm),
-              child: _AccountCard(
+              child: AccountCard(
                 account: account,
                 currencyCode: settings.currencyCode,
                 onTap: (a) => _showAccountOptions(context, a),
@@ -251,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _QuickActionButton(
+            child: QuickActionButton(
               icon: Icons.add_circle_outline,
               label: AppLocalizations.of(context)!.recurringKindIncome,
               color: AppColors.success,
@@ -260,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(width: DesignConstants.spacingXs),
           Expanded(
-            child: _QuickActionButton(
+            child: QuickActionButton(
               icon: Icons.remove_circle_outline,
               label: AppLocalizations.of(context)!.recurringKindExpense,
               color: AppColors.expense,
@@ -269,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(width: DesignConstants.spacingXs),
           Expanded(
-            child: _QuickActionButton(
+            child: QuickActionButton(
               icon: Icons.swap_horiz,
               label: AppLocalizations.of(context)!.drawerTransfer,
               color: AppColors.primary,
@@ -278,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(width: DesignConstants.spacingXs),
           Expanded(
-            child: _QuickActionButton(
+            child: QuickActionButton(
               icon: Icons.people,
               label: AppLocalizations.of(context)!.navIous,
               color: AppColors.udharDena,
@@ -368,7 +370,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: AppColors.expense.withValues(alpha: 0.1),
                                 borderRadius: DesignConstants.borderRadiusSm,
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.trending_down,
                                 color: AppColors.expense,
                                 size: DesignConstants.iconSizeMd,
@@ -421,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 borderRadius: DesignConstants.borderRadiusSm,
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.trending_up,
                                 color: AppColors.success,
                                 size: DesignConstants.iconSizeMd,
@@ -629,123 +631,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         );
       },
-    );
-  }
-}
-
-class _AccountCard extends StatelessWidget {
-  final Account account;
-  final String currencyCode;
-  final Function(Account) onTap;
-
-  const _AccountCard({
-    required this.account,
-    required this.currencyCode,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final formatter = AppCurrencyFormat(currencyCode).formatter();
-
-    final isCash = account.type == AccountType.cash;
-    final color = isCash ? AppColors.cash : AppColors.bank;
-    final icon = isCash ? Icons.wallet : Icons.account_balance;
-
-    return InkWell(
-      onTap: () => onTap(account),
-      borderRadius: DesignConstants.borderRadiusMd,
-      child: Container(
-        padding: DesignConstants.paddingMd,
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: DesignConstants.borderRadiusMd,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: DesignConstants.paddingSm,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: DesignConstants.borderRadiusSm,
-              ),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: DesignConstants.spacingMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(account.name, style: AppTextStyles.labelMedium),
-                  Text(
-                    getAccountTypeDisplayName(context, account.type),
-                    style: AppTextStyles.caption,
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              formatter.format(account.balance),
-              style: AppTextStyles.amountSmall.copyWith(
-                color: account.balance >= 0
-                    ? AppColors.income
-                    : AppColors.expense,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: DesignConstants.borderRadiusMd,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: DesignConstants.spacingSm,
-          horizontal: DesignConstants.spacingXxs,
-        ),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: DesignConstants.borderRadiusMd,
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: DesignConstants.iconSizeLg),
-            const SizedBox(height: DesignConstants.spacingXs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                style: AppTextStyles.labelSmall.copyWith(color: color),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

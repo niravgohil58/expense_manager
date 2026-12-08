@@ -1,9 +1,9 @@
 import 'package:sqflite/sqflite.dart';
 
-import '../models/income_model.dart';
-import '../query/income_filters.dart';
-import '../query/date_bounds.dart';
 import '../../core/database/database_helper.dart';
+import '../models/income_model.dart';
+import '../query/date_bounds.dart';
+import '../query/income_filters.dart';
 import 'account_repository.dart';
 
 /// Repository for Income operations

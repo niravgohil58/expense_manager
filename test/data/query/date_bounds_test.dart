@@ -1,7 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:expense_app/core/money/money.dart';
 import 'package:expense_app/data/query/date_bounds.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('range end covers the whole final second', () {

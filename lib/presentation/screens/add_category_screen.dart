@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/category_picker_icons.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../data/models/category_model.dart';
-import '../providers/category_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/category_provider.dart';
 
 class AddCategoryScreen extends StatefulWidget {
   const AddCategoryScreen({super.key, this.category});
@@ -242,7 +243,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.textOnPrimary,
-                    shape: RoundedRectangleBorder(
+                    shape: const RoundedRectangleBorder(
                       borderRadius: DesignConstants.borderRadiusMd,
                     ),
                   ),

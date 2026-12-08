@@ -1,7 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../core/database/database_helper.dart';
 import '../models/category_model.dart';
-import 'package:flutter/material.dart';
 
 class CategoryRepository {
   final DatabaseHelper _dbHelper;

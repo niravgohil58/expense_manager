@@ -179,7 +179,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPressed: () => _advance(context, lastIndex),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
+                  shape: const RoundedRectangleBorder(
                     borderRadius: DesignConstants.borderRadiusMd,
                   ),
                 ),

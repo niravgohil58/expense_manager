@@ -3,11 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
+import '../../l10n/app_localizations.dart';
+import 'ads/shell_banner_slot.dart';
 import 'app_drawer.dart';
 import 'drawer_host.dart';
-import 'ads/shell_banner_slot.dart';
-
-import '../../l10n/app_localizations.dart';
 
 /// Bottom navigation shell for main app screens (owns [Drawer]).
 class BottomNavShell extends StatefulWidget {
@@ -45,10 +44,10 @@ class _BottomNavShellState extends State<BottomNavShell> {
           decoration: BoxDecoration(
             color: scheme.surface,
             boxShadow: [
-              BoxShadow(
+              const BoxShadow(
                 color: AppColors.shadow,
                 blurRadius: 8,
-                offset: const Offset(0, -2),
+                offset: Offset(0, -2),
               ),
             ],
           ),

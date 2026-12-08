@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../core/database/database_helper.dart';
-import '../models/expense_model.dart';
 import '../models/category_model.dart';
+import '../models/expense_model.dart';
 import '../models/transfer_model.dart';
 import '../query/date_bounds.dart';
 import '../query/expense_filters.dart';
@@ -33,7 +35,10 @@ class ExpenseRepository {
     try {
       final f = File(path);
       if (await f.exists()) await f.delete();
-    } catch (_) {}
+    } catch (e) {
+      // A leftover image only wastes space; the ledger change already succeeded.
+      debugPrint('[ExpenseRepository] could not delete receipt $path: $e');
+    }
   }
 
   // ============ EXPENSE OPERATIONS ============

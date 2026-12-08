@@ -5,8 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
-import '../providers/settings_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/settings_provider.dart';
 
 class SelectLanguageScreen extends StatefulWidget {
   final bool isFirstTime;
@@ -194,7 +194,7 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
                     double.infinity,
                     DesignConstants.buttonHeightMd,
                   ),
-                  shape: RoundedRectangleBorder(
+                  shape: const RoundedRectangleBorder(
                     borderRadius: DesignConstants.borderRadiusMd,
                   ),
                 ),

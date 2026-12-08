@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/localization/l10n_helpers.dart';
 import '../../data/models/account_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/settings_provider.dart';
-import '../../l10n/app_localizations.dart';
-import '../../core/localization/l10n_helpers.dart';
 
 /// Screen for adding a new account
 class AddAccountScreen extends StatefulWidget {
@@ -178,7 +179,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.textOnPrimary,
-                    shape: RoundedRectangleBorder(
+                    shape: const RoundedRectangleBorder(
                       borderRadius: DesignConstants.borderRadiusMd,
                     ),
                   ),

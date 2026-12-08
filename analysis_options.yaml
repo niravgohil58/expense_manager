@@ -26,8 +26,17 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # Async bugs: a Future nobody awaits hides its errors.
+    - unawaited_futures
+    - cancel_subscriptions
+    - close_sinks
+    - empty_catches
+    # Consistency (auto-fixable with `dart fix --apply`).
+    - prefer_const_constructors
+    - prefer_final_locals
+    - directives_ordering
+    - unnecessary_await_in_return
+    # Not enabled: discarded_futures (too noisy for Flutter callbacks).
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

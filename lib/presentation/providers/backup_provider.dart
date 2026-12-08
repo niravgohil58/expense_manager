@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/backup/backup_service.dart';
 import '../../core/database/database_helper.dart';
+import '../../data/backup/backup_service.dart';
 
 /// Wraps [BackupService] for UI loading state.
 class BackupProvider extends ChangeNotifier {

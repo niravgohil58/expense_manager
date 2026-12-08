@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
-import '../providers/category_provider.dart';
-import '../../l10n/app_localizations.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/localization/l10n_helpers.dart';
+import '../../l10n/app_localizations.dart';
+import '../providers/category_provider.dart';
 
 
 class ManageCategoriesScreen extends StatefulWidget {
@@ -114,8 +117,8 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                 PopupMenuButton<String>(
                                   onSelected: (v) async {
                                     if (v == 'edit') {
-                                      context.push('/edit-category',
-                                          extra: category);
+                                      unawaited(context.push('/edit-category',
+                                          extra: category));
                                       return;
                                     }
                                     if (v != 'delete') return;

@@ -32,8 +32,8 @@ import 'presentation/providers/purchase_provider.dart';
 import 'presentation/providers/recurring_provider.dart';
 import 'presentation/providers/settings_provider.dart';
 import 'presentation/providers/udhar_provider.dart';
-import 'presentation/widgets/ads/ads_lifecycle_wrapper.dart';
 import 'presentation/screens/app_lock_screen.dart';
+import 'presentation/widgets/ads/ads_lifecycle_wrapper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,10 +45,7 @@ Future<void> main() async {
       systemNavigationBarContrastEnforced: false,
     ),
   );
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  await _lockPortraitOnPhones();
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -135,6 +132,23 @@ Future<void> _initAfterFirstFrame({
   if (runAdsBootstrap) {
     await adsController.bootstrap();
   }
+}
+
+/// Phones stay portrait; tablets and unfolded foldables may rotate.
+///
+/// Uses the Material compact-width breakpoint (600 dp shortest side). If the
+/// size is not known yet it falls back to the phone behaviour.
+Future<void> _lockPortraitOnPhones() async {
+  final views = WidgetsBinding.instance.platformDispatcher.views;
+  final view = views.isEmpty ? null : views.first;
+  final shortestSide = view == null || view.devicePixelRatio == 0
+      ? 0.0
+      : view.physicalSize.shortestSide / view.devicePixelRatio;
+  if (shortestSide >= 600) return;
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 }
 
 ThemeData _themeForLockOverlay(ThemeMode mode) {

@@ -1,6 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:expense_app/core/security/pin_lockout_policy.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('first four wrong PINs are free', () {

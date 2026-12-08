@@ -8,22 +8,22 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
-import '../../core/ads/ads_controller.dart';
-import '../../core/services/rate_app_service.dart';
-import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
-import '../../core/constants/design_constants.dart';
-import '../../core/formatting/app_currency.dart';
-import '../../data/models/expense_model.dart';
-import '../providers/account_provider.dart';
-import '../providers/expense_provider.dart';
-import '../providers/settings_provider.dart';
-import '../../l10n/app_localizations.dart';
-import '../../core/localization/l10n_helpers.dart';
 
-import '../providers/category_provider.dart';
-import '../providers/lock_provider.dart';
+import '../../core/ads/ads_controller.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
+import '../../core/formatting/app_currency.dart';
+import '../../core/localization/l10n_helpers.dart';
+import '../../core/services/rate_app_service.dart';
 import '../../data/models/category_model.dart';
+import '../../data/models/expense_model.dart';
+import '../../l10n/app_localizations.dart';
+import '../providers/account_provider.dart';
+import '../providers/category_provider.dart';
+import '../providers/expense_provider.dart';
+import '../providers/lock_provider.dart';
+import '../providers/settings_provider.dart';
 // For ManageCategoriesScreen route
 
 /// Add expense screen with form
@@ -536,7 +536,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today, color: AppColors.primary),
+                        const Icon(Icons.calendar_today, color: AppColors.primary),
                         const SizedBox(width: DesignConstants.spacingMd),
                         Text(
                           '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -572,7 +572,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textOnPrimary,
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: DesignConstants.borderRadiusMd,
                       ),
                     ),

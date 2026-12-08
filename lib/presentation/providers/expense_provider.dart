@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart' hide Category;
+
 import '../../core/errors/app_exceptions.dart';
 import '../../core/formatting/app_currency.dart';
 import '../../core/notifications/local_notification_service.dart';
 import '../../core/preferences/app_preferences.dart';
-import '../../data/models/expense_model.dart';
 import '../../data/models/category_model.dart';
+import '../../data/models/expense_model.dart';
 import '../../data/models/transfer_model.dart';
-import '../../data/query/expense_filters.dart';
 import '../../data/query/date_bounds.dart';
+import '../../data/query/expense_filters.dart';
 import '../../data/repositories/budget_repository.dart';
 import '../../data/repositories/expense_repository.dart';
 import 'account_provider.dart';
@@ -253,22 +254,22 @@ class ExpenseProvider extends ChangeNotifier {
     DateTime start,
     DateTime end,
   ) async {
-    return await _repository.getExpensesByDateRange(start, end);
+    return _repository.getExpensesByDateRange(start, end);
   }
 
   /// Get expenses for a specific month
   Future<List<Expense>> getExpensesForMonth(int year, int month) async {
-    return await _repository.getExpensesForMonth(year, month);
+    return _repository.getExpensesForMonth(year, month);
   }
 
   /// Get monthly aggregate totals (1..12) for [year] via a single query
   Future<Map<int, double>> getMonthlyTotalsForYear(int year) async {
-    return await _repository.getMonthlyTotalsForYear(year);
+    return _repository.getMonthlyTotalsForYear(year);
   }
 
   /// Get total expenses for date range
   Future<double> getTotalExpenses(DateTime start, DateTime end) async {
-    return await _repository.getTotalExpenses(start, end);
+    return _repository.getTotalExpenses(start, end);
   }
 
   /// Get expenses grouped by category
@@ -276,7 +277,7 @@ class ExpenseProvider extends ChangeNotifier {
     DateTime start,
     DateTime end,
   ) async {
-    return await _repository.getExpensesByCategories(start, end);
+    return _repository.getExpensesByCategories(start, end);
   }
 
   /// Sum loaded expenses for [categoryId] in inclusive [start]–[end] range.

@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/config/google_sign_in_config.dart';
-import '../../core/platform/android_signing_info.dart';
 import '../../core/database/database_helper.dart';
+import '../../core/platform/android_signing_info.dart';
 import '../../core/preferences/app_preferences.dart';
 import '../../data/backup/backup_service.dart';
 import '../../data/services/user_profile_service.dart';
@@ -208,7 +208,10 @@ class AuthProvider extends ChangeNotifier {
     if (!_firebaseAuthEnabled) return;
     try {
       await _googleSignIn().signOut();
-    } catch (_) {}
+    } catch (e) {
+      // Not signed in with Google: nothing to sign out of.
+      debugPrint('[AuthProvider] Google sign-out skipped: $e');
+    }
     await FirebaseAuth.instance.signOut();
     notifyListeners();
   }
@@ -232,7 +235,9 @@ class AuthProvider extends ChangeNotifier {
       await _prefs.setBoundLocalDataFirebaseUid('');
       try {
         await _googleSignIn().signOut();
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[AuthProvider] Google sign-out skipped: $e');
+      }
       notifyListeners();
       return true;
     } on FirebaseAuthException catch (e) {

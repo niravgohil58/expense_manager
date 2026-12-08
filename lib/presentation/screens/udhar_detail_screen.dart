@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/localization/l10n_helpers.dart';
 import '../../data/models/udhar_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/udhar_provider.dart';
-import '../../l10n/app_localizations.dart';
-import '../../core/localization/l10n_helpers.dart';
 
 
 /// Udhar detail screen with settlement history
@@ -83,7 +84,7 @@ class _UdharDetailScreenState extends State<UdharDetailScreen> {
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.formAmount,
                 prefixText: prefix,
-                border: OutlineInputBorder(
+                border: const OutlineInputBorder(
                   borderRadius: DesignConstants.borderRadiusMd,
                 ),
               ),
@@ -95,7 +96,7 @@ class _UdharDetailScreenState extends State<UdharDetailScreen> {
                   initialValue: selectedAccountId,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.listAccountLabel,
-                    border: OutlineInputBorder(
+                    border: const OutlineInputBorder(
                       borderRadius: DesignConstants.borderRadiusMd,
                     ),
                   ),
@@ -293,7 +294,7 @@ class _UdharDetailScreenState extends State<UdharDetailScreen> {
                                 ? udhar.paidAmount / udhar.amount
                                 : 0,
                             backgroundColor: AppColors.border,
-                            valueColor: AlwaysStoppedAnimation<Color>(
+                            valueColor: const AlwaysStoppedAnimation<Color>(
                               AppColors.success,
                             ),
                             minHeight: 8,
@@ -357,7 +358,7 @@ class _UdharDetailScreenState extends State<UdharDetailScreen> {
                                 color: AppColors.success.withValues(alpha: 0.1),
                                 borderRadius: DesignConstants.borderRadiusSm,
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.check_circle,
                                 color: AppColors.success,
                                 size: DesignConstants.iconSizeSm,

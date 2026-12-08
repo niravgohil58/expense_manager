@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
 import '../../data/models/udhar_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/udhar_provider.dart';
-import '../../l10n/app_localizations.dart';
 
 
 /// Add udhar screen with form
@@ -242,7 +243,7 @@ class _AddUdharScreenState extends State<AddUdharScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_today, color: AppColors.primary),
+                      const Icon(Icons.calendar_today, color: AppColors.primary),
                       const SizedBox(width: DesignConstants.spacingMd),
                       Text(
                         '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
@@ -277,7 +278,7 @@ class _AddUdharScreenState extends State<AddUdharScreen> {
                         ? AppColors.udharDena
                         : AppColors.udharLena,
                     foregroundColor: AppColors.textOnPrimary,
-                    shape: RoundedRectangleBorder(
+                    shape: const RoundedRectangleBorder(
                       borderRadius: DesignConstants.borderRadiusMd,
                     ),
                   ),

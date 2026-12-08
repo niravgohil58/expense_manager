@@ -1,21 +1,22 @@
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/localization/l10n_helpers.dart';
 import '../../data/models/category_model.dart';
 import '../../l10n/app_localizations.dart';
-import '../../core/localization/l10n_helpers.dart';
 import '../providers/account_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/income_provider.dart';
 import '../providers/settings_provider.dart';
-import '../widgets/drawer_host.dart';
 import '../providers/udhar_provider.dart';
+import '../widgets/drawer_host.dart';
 
 /// Report screen with charts
 class ReportScreen extends StatefulWidget {
@@ -455,7 +456,7 @@ class _ReportScreenState extends State<ReportScreen> {
                               ),
                               child: Column(
                                 children: [
-                                  Icon(Icons.arrow_downward,
+                                  const Icon(Icons.arrow_downward,
                                       color: AppColors.udharDena),
                                   Text(AppLocalizations.of(context)!.udharToReceive, style: AppTextStyles.labelSmall),
                                   Text(
@@ -478,7 +479,7 @@ class _ReportScreenState extends State<ReportScreen> {
                               ),
                               child: Column(
                                 children: [
-                                  Icon(Icons.arrow_upward,
+                                  const Icon(Icons.arrow_upward,
                                       color: AppColors.udharLena),
                                   Text(AppLocalizations.of(context)!.udharToPay, style: AppTextStyles.labelSmall),
                                   Text(
@@ -536,7 +537,7 @@ class _ReportScreenState extends State<ReportScreen> {
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
         maxY: maxY,
-        barTouchData: BarTouchData(enabled: true),
+        barTouchData: const BarTouchData(enabled: true),
         titlesData: FlTitlesData(
           show: true,
           bottomTitles: AxisTitles(

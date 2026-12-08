@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../core/errors/app_exceptions.dart';
 import '../../data/models/income_model.dart';
-import '../../data/query/income_filters.dart';
 import '../../data/query/date_bounds.dart';
+import '../../data/query/income_filters.dart';
 import '../../data/repositories/income_repository.dart';
 import 'account_provider.dart';
 
@@ -59,7 +60,7 @@ class IncomeProvider extends ChangeNotifier {
 
   /// Get monthly aggregate totals (1..12) for [year] via a single query
   Future<Map<int, double>> getMonthlyTotalsForYear(int year) async {
-    return await _repository.getMonthlyTotalsForYear(year);
+    return _repository.getMonthlyTotalsForYear(year);
   }
 
   Future<void> setIncomeFilters(IncomeFilters filters) async {

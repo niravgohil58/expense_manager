@@ -6,6 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../diagnostics/crash_reporter.dart';
 import '../preferences/app_preferences.dart';
 import 'notification_constants.dart';
 import 'notification_router.dart';
@@ -45,7 +46,7 @@ class LocalNotificationService {
     );
 
     final initResult = await _plugin.initialize(
-      settings: InitializationSettings(
+      settings: const InitializationSettings(
         android: androidSettings,
         iOS: iosSettings,
       ),
@@ -133,7 +134,10 @@ class LocalNotificationService {
       debugPrint('[LocalNotifications] timezone error: $e — falling back to UTC');
       try {
         tz.setLocalLocation(tz.getLocation('UTC'));
-      } catch (_) {}
+      } catch (e, st) {
+        // Reminders would fire at the wrong time; worth knowing about.
+        CrashReporter.recordNonFatal(e, st, reason: 'timezone UTC fallback');
+      }
     }
   }
 
@@ -539,7 +543,7 @@ class LocalNotificationService {
       return day > lastDay ? lastDay : day;
     }
 
-    var scheduled = tz.TZDateTime(
+    final scheduled = tz.TZDateTime(
       location,
       now.year,
       now.month,

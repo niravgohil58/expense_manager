@@ -65,7 +65,6 @@ dependencies:
   flutter_local_notifications: ^20.1.0
   timezone: ^0.10.1
   flutter_timezone: ^5.0.2
-  flutter_markdown: ^0.7.7+1
   firebase_core: ^3.15.2
   firebase_auth: ^5.7.0
   cloud_firestore: ^5.6.12
@@ -80,6 +79,7 @@ dependencies:
   in_app_update: ^4.2.3
   speech_to_text: ^7.4.0
   firebase_crashlytics: ^4.3.10
+  flutter_markdown_plus: ^1.0.12
 
 dev_dependencies:
   flutter_test:

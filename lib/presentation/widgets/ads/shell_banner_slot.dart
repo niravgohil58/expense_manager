@@ -78,7 +78,7 @@ class _AdaptiveBannerBodyState extends State<_AdaptiveBannerBody> {
 
     await banner.load();
     if (!mounted) {
-      banner.dispose();
+      unawaited(banner.dispose());
       return;
     }
     setState(() {

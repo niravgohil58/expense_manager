@@ -6,8 +6,8 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
-import '../providers/lock_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/lock_provider.dart';
 
 
 /// First-time or change PIN: saves SHA-256 hash via [LockProvider.setPin].
@@ -96,7 +96,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
               ],
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.pinLabel,
-                border: OutlineInputBorder(
+                border: const OutlineInputBorder(
                   borderRadius: DesignConstants.borderRadiusMd,
                 ),
               ),
@@ -112,7 +112,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
               ],
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.pinConfirmLabel,
-                border: OutlineInputBorder(
+                border: const OutlineInputBorder(
                   borderRadius: DesignConstants.borderRadiusMd,
                 ),
               ),

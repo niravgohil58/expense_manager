@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
-import '../preferences/app_preferences.dart';
 import '../diagnostics/crash_reporter.dart';
+import '../preferences/app_preferences.dart';
 import 'purchase_constants.dart';
 import 'remove_ads_entitlement.dart';
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -6,12 +7,12 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
-import '../../core/services/voice_command_service.dart';
-import '../providers/category_provider.dart';
-import '../providers/account_provider.dart';
 import '../../core/localization/l10n_helpers.dart';
-import '../../data/models/category_model.dart';
+import '../../core/services/voice_command_service.dart';
 import '../../data/models/account_model.dart';
+import '../../data/models/category_model.dart';
+import '../providers/account_provider.dart';
+import '../providers/category_provider.dart';
 
 class VoiceAssistantSheet extends StatefulWidget {
   const VoiceAssistantSheet({super.key});
@@ -381,7 +382,7 @@ class _VoiceAssistantSheetState extends State<VoiceAssistantSheet>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textOnPrimary,
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: DesignConstants.borderRadiusMd,
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+
 import '../../data/query/date_bounds.dart';
 
 /// Database helper for SQLite operations
@@ -68,7 +69,7 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, fileName);
 
-    return await openDatabase(
+    return openDatabase(
       path,
       version: 6,
       onConfigure: (db) async {
@@ -384,12 +385,12 @@ class DatabaseHelper {
 
   Future<int> insert(String table, Map<String, dynamic> data) async {
     final db = await database;
-    return await db.insert(table, data);
+    return db.insert(table, data);
   }
 
   Future<List<Map<String, dynamic>>> queryAll(String table) async {
     final db = await database;
-    return await db.query(table);
+    return db.query(table);
   }
 
   Future<List<Map<String, dynamic>>> queryWhere(
@@ -398,7 +399,7 @@ class DatabaseHelper {
     List<dynamic> whereArgs,
   ) async {
     final db = await database;
-    return await db.query(table, where: where, whereArgs: whereArgs);
+    return db.query(table, where: where, whereArgs: whereArgs);
   }
 
   Future<Map<String, dynamic>?> queryById(String table, String id) async {
@@ -417,7 +418,7 @@ class DatabaseHelper {
     String id,
   ) async {
     final db = await database;
-    return await db.update(
+    return db.update(
       table,
       data,
       where: 'id = ?',
@@ -427,7 +428,7 @@ class DatabaseHelper {
 
   Future<int> delete(String table, String id) async {
     final db = await database;
-    return await db.delete(
+    return db.delete(
       table,
       where: 'id = ?',
       whereArgs: [id],
@@ -452,7 +453,7 @@ class DatabaseHelper {
     DateTime end,
   ) async {
     final db = await database;
-    return await db.query(
+    return db.query(
       'expenses',
       where: 'date >= ? AND date < ?',
       whereArgs: [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
@@ -462,7 +463,7 @@ class DatabaseHelper {
 
   Future<List<Map<String, dynamic>>> getUdharSettlements(String udharId) async {
     final db = await database;
-    return await db.query(
+    return db.query(
       'udhar_settlements',
       where: 'udharId = ?',
       whereArgs: [udharId],
@@ -470,8 +471,10 @@ class DatabaseHelper {
     );
   }
 
+  /// Closes the connection if one is open (does not open one just to close it).
   Future<void> close() async {
-    final db = await database;
-    db.close();
+    final db = _database;
+    _database = null;
+    await db?.close();
   }
 }

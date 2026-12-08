@@ -1,18 +1,19 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/text_styles.dart';
 import '../../core/constants/design_constants.dart';
+import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/localization/l10n_helpers.dart';
 import '../../data/models/udhar_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/udhar_provider.dart';
-import '../../l10n/app_localizations.dart';
-import '../../core/localization/l10n_helpers.dart';
 import '../widgets/drawer_host.dart';
 
 /// Udhar home screen with summary and list
@@ -132,7 +133,7 @@ class _UdharHomeScreenState extends State<UdharHomeScreen> {
                                     const SizedBox(
                                       height: DesignConstants.spacingXl,
                                     ),
-                                    Icon(
+                                    const Icon(
                                       Icons.people_outline,
                                       size: 64,
                                       color: AppColors.textHint,
