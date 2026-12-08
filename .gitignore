@@ -51,3 +51,6 @@ app.*.map.json
 **/android/key.properties
 *.jks
 *.keystore
+
+# Local keystore notes/screenshots — never commit
+android/keystoredetails/

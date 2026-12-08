@@ -1265,4 +1265,29 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get catDeleteConfirmBody =>
       'Cela ne peut être annulé si aucune dépense ne l’utilise.';
+
+  @override
+  String get accountSwitchTitle => 'Data from another account';
+
+  @override
+  String get accountSwitchBody =>
+      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+
+  @override
+  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+
+  @override
+  String get accountSwitchEraseAndContinue => 'Erase and continue';
+
+  @override
+  String get accountSwitchCancel => 'Cancel';
+
+  @override
+  String accountSwitchBackupSaved(String path) {
+    return 'Backup saved to $path';
+  }
+
+  @override
+  String get accountSwitchBackupFailed =>
+      'Backup failed, so nothing was erased. Please try again.';
 }

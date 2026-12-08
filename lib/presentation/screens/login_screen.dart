@@ -34,10 +34,63 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _navigateAfterAuth(BuildContext context, User user) async {
     final auth = context.read<AuthProvider>();
     final prefs = context.read<AppPreferences>();
-    await auth.handleSuccessfulLogin(context, user);
-    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final bool proceed;
+    try {
+      proceed = await auth.handleSuccessfulLogin(
+        context,
+        user,
+        confirmAccountSwitch: () => _confirmAccountSwitch(context),
+        onBackupSaved: (path) async => messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.accountSwitchBackupSaved(path)),
+            duration: const Duration(seconds: 8),
+          ),
+        ),
+      );
+    } on AccountSwitchBackupException {
+      // Backup failed before anything was wiped; the provider signed out.
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.accountSwitchBackupFailed)),
+      );
+      return;
+    }
+    if (!proceed || !context.mounted) return;
     final target = prefs.onboardingCompleted ? '/home' : '/onboarding';
     context.go(target);
+  }
+
+  Future<AccountSwitchChoice> _confirmAccountSwitch(BuildContext context) async {
+    if (!context.mounted) return AccountSwitchChoice.cancel;
+    final l10n = AppLocalizations.of(context)!;
+    final choice = await showDialog<AccountSwitchChoice>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.accountSwitchTitle),
+        content: Text(l10n.accountSwitchBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, AccountSwitchChoice.cancel),
+            child: Text(l10n.accountSwitchCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, AccountSwitchChoice.erase),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            child: Text(l10n.accountSwitchEraseAndContinue),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(ctx, AccountSwitchChoice.backupAndErase),
+            child: Text(l10n.accountSwitchBackupAndContinue),
+          ),
+        ],
+      ),
+    );
+    return choice ?? AccountSwitchChoice.cancel;
   }
 
   Future<void> _submitEmailPassword(BuildContext context) async {

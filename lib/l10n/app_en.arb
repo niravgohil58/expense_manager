@@ -517,5 +517,19 @@
   "catNoCategories": "No categories found",
   "catDeleteConfirmTitle": "Delete category?",
   "catDeleteBuiltInError": "Built-in categories cannot be deleted.",
-  "catDeleteConfirmBody": "This cannot be undone if no expenses use it."
+  "catDeleteConfirmBody": "This cannot be undone if no expenses use it.",
+  "accountSwitchTitle": "Data from another account",
+  "accountSwitchBody": "This device has expenses saved under a different account. Signing in as this account will erase them from this device.",
+  "accountSwitchBackupAndContinue": "Back up, then continue",
+  "accountSwitchEraseAndContinue": "Erase and continue",
+  "accountSwitchCancel": "Cancel",
+  "accountSwitchBackupSaved": "Backup saved to {path}",
+  "@accountSwitchBackupSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSwitchBackupFailed": "Backup failed, so nothing was erased. Please try again."
 }

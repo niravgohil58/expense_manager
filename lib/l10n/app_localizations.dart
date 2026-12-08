@@ -2431,6 +2431,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This cannot be undone if no expenses use it.'**
   String get catDeleteConfirmBody;
+
+  /// No description provided for @accountSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from another account'**
+  String get accountSwitchTitle;
+
+  /// No description provided for @accountSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has expenses saved under a different account. Signing in as this account will erase them from this device.'**
+  String get accountSwitchBody;
+
+  /// No description provided for @accountSwitchBackupAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up, then continue'**
+  String get accountSwitchBackupAndContinue;
+
+  /// No description provided for @accountSwitchEraseAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase and continue'**
+  String get accountSwitchEraseAndContinue;
+
+  /// No description provided for @accountSwitchCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get accountSwitchCancel;
+
+  /// No description provided for @accountSwitchBackupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved to {path}'**
+  String accountSwitchBackupSaved(String path);
+
+  /// No description provided for @accountSwitchBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup failed, so nothing was erased. Please try again.'**
+  String get accountSwitchBackupFailed;
 }
 
 class _AppLocalizationsDelegate

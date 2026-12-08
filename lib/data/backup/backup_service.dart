@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../../core/database/database_helper.dart';
 import 'backup_schema.dart';
@@ -135,6 +136,11 @@ class BackupService {
     final db = await _dbHelper.database;
 
     await db.transaction((txn) async {
+      final schema = <String, _TableSchema>{};
+      for (final table in _tablesOrderedForInsert) {
+        schema[table] = await _readSchema(txn, table);
+      }
+
       for (final table in _tablesOrderedForDelete) {
         await txn.delete(table);
       }
@@ -143,15 +149,59 @@ class BackupService {
         final raw = payload[table];
         if (raw == null) continue;
         final list = raw as List<dynamic>;
-        for (final row in list) {
+        final cols = schema[table]!;
+        for (var i = 0; i < list.length; i++) {
+          final row = list[i];
           if (row is! Map) {
             throw BackupFormatException('Invalid row in $table');
           }
-          final map = Map<String, dynamic>.from(row);
+          // Keep only columns this app version knows; unknown ones (e.g. from
+          // a newer build) are dropped instead of failing the whole restore.
+          final map = <String, dynamic>{
+            for (final e in row.entries)
+              if (cols.columns.contains(e.key)) e.key as String: e.value,
+          };
+          final missing = cols.required.where((c) => map[c] == null);
+          if (missing.isNotEmpty) {
+            throw BackupFormatException(
+              'Row ${i + 1} in $table is missing: ${missing.join(', ')}',
+            );
+          }
+          if (table == 'expenses') {
+            map['attachmentPath'] =
+                await _existingFileOrNull(map['attachmentPath']);
+          }
           await txn.insert(table, map);
         }
       }
     });
+  }
+
+  /// Column names of [table], plus NOT NULL columns without a default.
+  static Future<_TableSchema> _readSchema(
+    DatabaseExecutor db,
+    String table,
+  ) async {
+    final info = await db.rawQuery('PRAGMA table_info($table)');
+    final columns = <String>{};
+    final required = <String>{};
+    for (final c in info) {
+      final name = c['name'] as String;
+      columns.add(name);
+      if (c['notnull'] == 1 && c['dflt_value'] == null) required.add(name);
+    }
+    return _TableSchema(columns, required);
+  }
+
+  /// Receipt images are not part of the backup: drop links to files that do
+  /// not exist on this device so the UI does not show broken attachments.
+  static Future<String?> _existingFileOrNull(Object? path) async {
+    if (path is! String || path.isEmpty) return null;
+    try {
+      return await File(path).exists() ? path : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Convenience: validate JSON string then import.
@@ -159,4 +209,10 @@ class BackupService {
     final payload = parseAndValidate(jsonString);
     await importReplaceAll(payload);
   }
+}
+
+class _TableSchema {
+  const _TableSchema(this.columns, this.required);
+  final Set<String> columns;
+  final Set<String> required;
 }

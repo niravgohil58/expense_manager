@@ -53,4 +53,58 @@ void main() {
     expect(restored.single.amount, 42.5);
     expect(restored.single.note, 'test meal');
   });
+
+  test('import drops unknown columns and dangling receipt paths', () async {
+    final helper = DatabaseHelper.instance;
+    final backup = BackupService(helper);
+    final db = await helper.database;
+    final catRows = await db.query('categories', where: 'id = ?', whereArgs: ['food']);
+    final food = Category.fromMap(catRows.first);
+    await AccountRepository().updateBalance('cash', 100);
+    await ExpenseRepository().addExpense(
+      amount: 10,
+      category: food,
+      accountId: 'cash',
+      date: DateTime.utc(2025, 6, 1),
+      attachmentPath: '/nonexistent/receipt.jpg',
+    );
+
+    final payload = await backup.buildBackupPayload();
+    final expenses = (payload['expenses'] as List)
+        .map((r) => {...(r as Map<String, dynamic>), 'futureColumn': 'x'})
+        .toList();
+    payload['expenses'] = expenses;
+
+    await backup.importReplaceAll(payload);
+
+    final rows = await db.query('expenses');
+    expect(rows, hasLength(1));
+    expect(rows.single.containsKey('futureColumn'), isFalse);
+    expect(rows.single['attachmentPath'], isNull);
+  });
+
+  test('import rejects a row missing a required column and keeps old data',
+      () async {
+    final helper = DatabaseHelper.instance;
+    final backup = BackupService(helper);
+    final db = await helper.database;
+    final payload = await backup.buildBackupPayload();
+    payload['accounts'] = [
+      {'id': 'x', 'name': 'Broken'},
+    ];
+
+    await expectLater(
+      backup.importReplaceAll(payload),
+      throwsA(isA<BackupFormatException>()),
+    );
+    final accounts = await db.query('accounts');
+    expect(accounts.map((a) => a['id']), contains('cash'));
+  });
+
+  test('hasUserData ignores seeded rows and detects real entries', () async {
+    final helper = DatabaseHelper.instance;
+    expect(await helper.hasUserData(), isFalse);
+    await AccountRepository().updateBalance('cash', 5);
+    expect(await helper.hasUserData(), isTrue);
+  });
 }

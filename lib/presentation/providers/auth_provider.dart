@@ -10,8 +10,21 @@ import '../../core/config/google_sign_in_config.dart';
 import '../../core/platform/android_signing_info.dart';
 import '../../core/database/database_helper.dart';
 import '../../core/preferences/app_preferences.dart';
+import '../../data/backup/backup_service.dart';
 import '../../data/services/user_profile_service.dart';
 import '../bootstrap/local_data_refresh.dart';
+
+/// What to do with another account's local data when a different user signs in.
+enum AccountSwitchChoice { backupAndErase, erase, cancel }
+
+/// Backup before an account switch failed; local data was left untouched.
+class AccountSwitchBackupException implements Exception {
+  AccountSwitchBackupException(this.cause);
+  final Object cause;
+
+  @override
+  String toString() => 'AccountSwitchBackupException: $cause';
+}
 
 /// Firebase Auth gate + post-login local DB binding & Firestore profile sync.
 class AuthProvider extends ChangeNotifier {
@@ -40,12 +53,41 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoggedIn =>
       !_firebaseAuthEnabled || FirebaseAuth.instance.currentUser != null;
 
-  Future<void> handleSuccessfulLogin(BuildContext context, User user) async {
+  /// Binds local data to [user] after sign-in.
+  ///
+  /// When the device holds another account's ledger, [confirmAccountSwitch] is
+  /// asked first. Returns false (and signs out) if the user cancels, so the
+  /// existing data is never erased without consent.
+  Future<bool> handleSuccessfulLogin(
+    BuildContext context,
+    User user, {
+    required Future<AccountSwitchChoice> Function() confirmAccountSwitch,
+    Future<void> Function(String backupPath)? onBackupSaved,
+  }) async {
     final bound = _prefs.boundLocalDataFirebaseUid;
 
     if (bound != null && bound != user.uid) {
+      final db = DatabaseHelper.instance;
+      if (await db.hasUserData()) {
+        final choice = await confirmAccountSwitch();
+        if (choice == AccountSwitchChoice.cancel) {
+          await signOut();
+          return false;
+        }
+        if (choice == AccountSwitchChoice.backupAndErase) {
+          final String path;
+          try {
+            path = await BackupService(db).exportToDocumentsFile();
+          } catch (e) {
+            // Nothing has been erased yet: sign out and keep the data.
+            await signOut();
+            throw AccountSwitchBackupException(e);
+          }
+          await onBackupSaved?.call(path);
+        }
+      }
       // Different account logged in: wipe previous user's local database.
-      await DatabaseHelper.instance.wipeLocalDatabase();
+      await db.wipeLocalDatabase();
     }
 
     await _prefs.setLegalTermsAccepted(true);
@@ -58,6 +100,7 @@ class AuthProvider extends ChangeNotifier {
     if (context.mounted) {
       await refreshAllLocalDataCaches(context);
     }
+    return true;
   }
 
   Future<UserCredential> signInWithEmailPassword({
@@ -183,8 +226,10 @@ class AuthProvider extends ChangeNotifier {
     }
 
     try {
-      await _prefs.setBoundLocalDataFirebaseUid('');
       await user.delete();
+      // Only unbind once the account is really gone: if delete() fails (e.g.
+      // requires-recent-login) the same user must keep their local ledger.
+      await _prefs.setBoundLocalDataFirebaseUid('');
       try {
         await _googleSignIn().signOut();
       } catch (_) {}

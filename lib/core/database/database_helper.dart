@@ -35,6 +35,28 @@ class DatabaseHelper {
     await deleteDatabase(path);
   }
 
+  /// Whether the ledger holds anything the user entered (transactions or IOUs).
+  ///
+  /// Default rows seeded on create (Cash account, built-in categories) do not count.
+  Future<bool> hasUserData() async {
+    final db = await database;
+    for (final table in const [
+      'expenses',
+      'incomes',
+      'transfers',
+      'udhar',
+      'recurring_templates',
+      'category_budgets',
+    ]) {
+      final rows = await db.rawQuery('SELECT 1 FROM $table LIMIT 1');
+      if (rows.isNotEmpty) return true;
+    }
+    final accounts = await db.rawQuery(
+      "SELECT 1 FROM accounts WHERE id != 'cash' OR balance != 0 LIMIT 1",
+    );
+    return accounts.isNotEmpty;
+  }
+
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDB('expense_app.db');
