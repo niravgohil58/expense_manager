@@ -74,7 +74,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Todo funciona en su teléfono, sin necesidad de cuenta ni inicio de sesión. Mantenga el control de su dinero sin enviar datos a un servidor.';
+      'Sus gastos, ingresos y deudas se guardan solo en este teléfono. Inicie sesión una vez para empezar; en la nube solo se guarda su perfil básico (nombre, correo y foto).';
 
   @override
   String get onboardingNext => 'Siguiente';
@@ -99,7 +99,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSlide1Bullet4 =>
-      'Funciona completamente sin conexión después de la instalación.';
+      'Sigue funcionando sin conexión después de iniciar sesión.';
 
   @override
   String get onboardingSlide2Title => 'Todo en un solo lugar';

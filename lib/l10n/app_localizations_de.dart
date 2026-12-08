@@ -74,7 +74,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Alles läuft auf Ihrem Telefon – kein Konto oder Login erforderlich. Behalten Sie die Kontrolle über Ihr Geld, ohne Daten an einen Server zu senden.';
+      'Ihre Ausgaben, Einnahmen und Schulden werden nur auf diesem Telefon gespeichert. Melden Sie sich zum Start einmal an; in der Cloud wird nur Ihr Basisprofil (Name, E-Mail und Foto) gespeichert.';
 
   @override
   String get onboardingNext => 'Weiter';
@@ -99,7 +99,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingSlide1Bullet4 =>
-      'Funktioniert nach der Installation vollständig offline.';
+      'Funktioniert nach der Anmeldung auch offline.';
 
   @override
   String get onboardingSlide2Title => 'Alles an einem Ort';

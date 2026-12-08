@@ -74,7 +74,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'அனைத்தும் உங்கள் மொபைலில் இயங்குகிறது - கணக்கு அல்லது உள்நுழைவு இல்லை. சேவையகத்திற்கு தரவை வழங்காமல் பணத்தின் மேல் இருக்கவும்.';
+      'உங்கள் செலவுகள், வருமானம் மற்றும் கடன்கள் இந்த மொபைலில் மட்டுமே சேமிக்கப்படும். தொடங்க ஒருமுறை உள்நுழையவும்; கிளவுடில் உங்கள் அடிப்படை சுயவிவரம் (பெயர், மின்னஞ்சல், புகைப்படம்) மட்டுமே வைக்கப்படும்.';
 
   @override
   String get onboardingNext => 'அடுத்து';
@@ -99,7 +99,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSlide1Bullet4 =>
-      'நிறுவிய பின் முழுமையாக ஆஃப்லைனில் வேலை செய்யும்.';
+      'உள்நுழைந்த பிறகு ஆஃப்லைனிலும் வேலை செய்யும்.';
 
   @override
   String get onboardingSlide2Title => 'எல்லாம் ஒரே இடத்தில்';

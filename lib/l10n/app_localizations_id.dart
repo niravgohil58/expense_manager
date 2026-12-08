@@ -74,7 +74,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Semua berjalan di ponsel Anda - tidak perlu akun atau masuk. Jaga kendali atas uang Anda tanpa mengirim data ke server.';
+      'Pengeluaran, pemasukan, dan utang-piutang Anda hanya disimpan di ponsel ini. Masuk sekali untuk memulai; hanya profil dasar Anda (nama, email, dan foto) yang disimpan di cloud.';
 
   @override
   String get onboardingNext => 'Lanjut';
@@ -99,7 +99,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingSlide1Bullet4 =>
-      'Berfungsi sepenuhnya offline setelah instalasi.';
+      'Tetap berfungsi offline setelah Anda masuk.';
 
   @override
   String get onboardingSlide2Title => 'Semua dalam satu tempat';

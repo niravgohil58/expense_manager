@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Everything runs on your phone — no account or sign-in. Stay on top of money without handing data to a server.'**
+  /// **'Your expenses, income and IOUs are stored only on this phone. Sign in once to start; only your basic profile (name, email and photo) is kept in the cloud.'**
   String get onboardingSubtitle;
 
   /// No description provided for @onboardingNext.
@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSlide1Bullet4.
   ///
   /// In en, this message translates to:
-  /// **'Works fully offline after install.'**
+  /// **'Keeps working offline after you sign in.'**
   String get onboardingSlide1Bullet4;
 
   /// No description provided for @onboardingSlide2Title.

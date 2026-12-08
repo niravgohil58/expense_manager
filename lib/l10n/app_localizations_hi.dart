@@ -74,7 +74,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'सब कुछ आपके फोन पर चलता है - कोई खाता या साइन-इन आवश्यक नहीं है। किसी सर्वर को डेटा दिए बिना अपने पैसों पर नियंत्रण रखें।';
+      'आपके खर्च, आय और उधार सिर्फ़ इसी फ़ोन पर सेव होते हैं। शुरू करने के लिए एक बार साइन-इन करें; क्लाउड में सिर्फ़ आपकी बुनियादी प्रोफ़ाइल (नाम, ईमेल और फ़ोटो) रखी जाती है।';
 
   @override
   String get onboardingNext => 'आगे';
@@ -98,7 +98,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingSlide1Bullet4 =>
-      'इंस्टॉल के बाद पूरी तरह से ऑफलाइन काम करता है।';
+      'साइन-इन के बाद ऑफ़लाइन भी काम करता है।';
 
   @override
   String get onboardingSlide2Title => 'सब कुछ एक जगह';

@@ -74,7 +74,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'అంతా మీ ఫోన్‌లోనే రన్ అవుతుంది - ఖాతా లేదా లాగిన్ అవసరం లేదు. ఏ సర్వర్‌కూ డేటా పంపకుండా మీ డబ్బుపై నియంత్రణ కలిగి ఉండండి.';
+      'మీ ఖర్చులు, ఆదాయం మరియు అప్పులు ఈ ఫోన్‌లో మాత్రమే సేవ్ అవుతాయి. ప్రారంభించడానికి ఒకసారి లాగిన్ అవ్వండి; క్లౌడ్‌లో మీ ప్రాథమిక ప్రొఫైల్ (పేరు, ఇమెయిల్ మరియు ఫోటో) మాత్రమే ఉంచబడుతుంది.';
 
   @override
   String get onboardingNext => 'తదుపరి';
@@ -99,7 +99,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get onboardingSlide1Bullet4 =>
-      'ఇన్‌స్టాల్ చేసిన తర్వాత పూర్తిగా ఆఫ్‌లైన్‌లో పని చేస్తుంది.';
+      'లాగిన్ అయిన తర్వాత ఆఫ్‌లైన్‌లో కూడా పని చేస్తుంది.';
 
   @override
   String get onboardingSlide2Title => 'అన్నీ ఒకే చోట';

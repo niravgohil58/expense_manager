@@ -74,7 +74,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Everything runs on your phone — no account or sign-in. Stay on top of money without handing data to a server.';
+      'Your expenses, income and IOUs are stored only on this phone. Sign in once to start; only your basic profile (name, email and photo) is kept in the cloud.';
 
   @override
   String get onboardingNext => 'Next';
@@ -98,7 +98,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Track informal IOUs — who lent whom and what\'s still pending.';
 
   @override
-  String get onboardingSlide1Bullet4 => 'Works fully offline after install.';
+  String get onboardingSlide1Bullet4 =>
+      'Keeps working offline after you sign in.';
 
   @override
   String get onboardingSlide2Title => 'Everything in one place';
