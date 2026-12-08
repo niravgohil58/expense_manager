@@ -79,6 +79,7 @@ dependencies:
   in_app_review: ^2.0.10
   in_app_update: ^4.2.3
   speech_to_text: ^7.4.0
+  firebase_crashlytics: ^4.3.10
 
 dev_dependencies:
   flutter_test:

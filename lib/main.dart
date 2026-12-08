@@ -12,6 +12,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'core/ads/ads_controller.dart';
 import 'core/config/firebase_auth_platform.dart';
+import 'core/diagnostics/crash_reporter.dart';
 import 'core/notifications/local_notification_service.dart';
 import 'core/preferences/app_preferences.dart';
 import 'core/purchase/purchase_service.dart';
@@ -68,6 +69,7 @@ Future<void> main() async {
       final code = e.code.toLowerCase();
       if (!code.contains('duplicate')) rethrow;
     }
+    await CrashReporter.install();
   }
 
   final authProvider = AuthProvider(
@@ -115,14 +117,14 @@ Future<void> _initAfterFirstFrame({
       await LocalNotificationService.instance
           .rescheduleAllFromPrefs(appPreferences);
     } catch (e, st) {
-      debugPrint('[Startup] notifications init failed: $e\n$st');
+      CrashReporter.recordNonFatal(e, st, reason: 'notifications init');
     }
   }
 
   try {
     await purchaseService.init();
   } catch (e, st) {
-    debugPrint('[Startup] purchase init failed: $e\n$st');
+    CrashReporter.recordNonFatal(e, st, reason: 'purchase init');
   }
 
   // Re-check after purchase init: a restored purchase may have just landed.
