@@ -1,5 +1,8 @@
+import 'package:sqflite/sqflite.dart';
+
 import '../models/income_model.dart';
 import '../query/income_filters.dart';
+import '../query/date_bounds.dart';
 import '../../core/database/database_helper.dart';
 import 'account_repository.dart';
 
@@ -52,8 +55,8 @@ class IncomeRepository {
       args.add(filters.startDate!.toIso8601String());
     }
     if (filters.endDate != null) {
-      buffer.write(' AND date <= ?');
-      args.add(filters.endDate!.toIso8601String());
+      buffer.write(' AND date < ?');
+      args.add(exclusiveEnd(filters.endDate!).toIso8601String());
     }
     if (filters.accountId != null) {
       buffer.write(' AND accountId = ?');
@@ -86,8 +89,8 @@ class IncomeRepository {
   Future<List<Income>> getIncomesByDateRange(DateTime start, DateTime end) async {
     final result = await _databaseHelper.queryWhere(
       _incomeTable,
-      'date >= ? AND date <= ?',
-      [start.toIso8601String(), end.toIso8601String()],
+      'date >= ? AND date < ?',
+      [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
     );
     final incomes = result.map((map) => Income.fromMap(map)).toList();
     incomes.sort((a, b) => b.date.compareTo(a.date));
@@ -98,13 +101,13 @@ class IncomeRepository {
   Future<Map<int, double>> getMonthlyTotalsForYear(int year) async {
     final db = await _databaseHelper.database;
     final start = DateTime(year, 1, 1).toIso8601String();
-    final end = DateTime(year, 12, 31, 23, 59, 59).toIso8601String();
+    final end = DateTime(year + 1, 1, 1).toIso8601String();
     final results = await db.rawQuery('''
       SELECT 
         CAST(strftime('%m', date) AS INTEGER) AS m,
         SUM(amount) AS total
       FROM $_incomeTable
-      WHERE date >= ? AND date <= ?
+      WHERE date >= ? AND date < ?
       GROUP BY m
     ''', [start, end]);
 
@@ -127,13 +130,30 @@ class IncomeRepository {
     });
   }
 
-  /// Reverts ledger for [original], applies credits for [updated], persist row.
-  Future<void> updateIncomeWithLedger(Income original, Income updated) async {
+  /// Reads the stored row for [id] inside [txn]; the in-memory list may be stale.
+  Future<Income> _storedIncome(Transaction txn, String id) async {
+    final rows = await txn.query(
+      _incomeTable,
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('Income not found: $id');
+    return Income.fromMap(rows.first);
+  }
+
+  /// Reverts the stored income, applies [updated], and persists the row.
+  ///
+  /// The reversal may take the balance below zero when the income was already
+  /// spent; correcting a record must always be possible.
+  Future<void> updateIncomeWithLedger(Income updated) async {
     await _databaseHelper.transaction((txn) async {
+      final original = await _storedIncome(txn, updated.id);
       await _accountRepository.applyBalanceDeltaTxn(
         txn,
         original.accountId,
         -original.amount,
+        allowNegative: true,
       );
       await _accountRepository.applyBalanceDeltaTxn(
         txn,
@@ -149,18 +169,22 @@ class IncomeRepository {
     });
   }
 
-  /// Deletes income row and removes the credit from the account balance.
-  Future<void> deleteIncomeWithLedger(Income income) async {
+  /// Deletes the income and removes its credit from the account balance.
+  ///
+  /// The balance may go negative if the income was already spent.
+  Future<void> deleteIncomeWithLedger(String id) async {
     await _databaseHelper.transaction((txn) async {
+      final income = await _storedIncome(txn, id);
       await txn.delete(
         _incomeTable,
         where: 'id = ?',
-        whereArgs: [income.id],
+        whereArgs: [id],
       );
       await _accountRepository.applyBalanceDeltaTxn(
         txn,
         income.accountId,
         -income.amount,
+        allowNegative: true,
       );
     });
   }

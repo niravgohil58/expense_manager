@@ -7,6 +7,7 @@ import '../../data/models/expense_model.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/transfer_model.dart';
 import '../../data/query/expense_filters.dart';
+import '../../data/query/date_bounds.dart';
 import '../../data/repositories/budget_repository.dart';
 import '../../data/repositories/expense_repository.dart';
 import 'account_provider.dart';
@@ -181,10 +182,7 @@ class ExpenseProvider extends ChangeNotifier {
   /// Update expense
   Future<bool> updateExpense(Expense updatedExpense) async {
     try {
-      final originalExpense =
-          _expenses.firstWhere((e) => e.id == updatedExpense.id);
-
-      await _repository.updateExpenseWithLedger(originalExpense, updatedExpense);
+      await _repository.updateExpenseWithLedger(updatedExpense);
 
       await loadExpenses(showLoading: false);
       await _accountProvider.loadAccounts(showLoading: false);
@@ -203,8 +201,7 @@ class ExpenseProvider extends ChangeNotifier {
   /// Delete expense
   Future<bool> deleteExpense(String id) async {
     try {
-      final expense = _expenses.firstWhere((e) => e.id == id);
-      await _repository.deleteExpenseWithLedger(expense);
+      await _repository.deleteExpenseWithLedger(id);
       await loadExpenses(showLoading: false);
       await _accountProvider.loadAccounts(showLoading: false);
       return true;
@@ -291,8 +288,7 @@ class ExpenseProvider extends ChangeNotifier {
     double sum = 0;
     for (final e in _expenses) {
       if (e.category.id != categoryId) continue;
-      final d = e.date;
-      if (!d.isBefore(start) && !d.isAfter(end)) sum += e.amount;
+      if (isWithinRange(e.date, start, end)) sum += e.amount;
     }
     return sum;
   }

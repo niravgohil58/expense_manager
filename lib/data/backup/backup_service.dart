@@ -174,6 +174,9 @@ class BackupService {
           await txn.insert(table, map);
         }
       }
+
+      // Old backups may still store category names on expenses.
+      await DatabaseHelper.normalizeLegacyExpenseCategories(txn);
     });
   }
 

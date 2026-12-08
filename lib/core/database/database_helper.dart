@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import '../../data/query/date_bounds.dart';
 
 /// Database helper for SQLite operations
 /// Manages all database tables: accounts, expenses, transfers, udhar
@@ -69,7 +70,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -173,6 +174,50 @@ class DatabaseHelper {
         [0xe59a, 'shopping', 0xe59c],
       );
     }
+
+    if (oldVersion < 6) {
+      await normalizeLegacyExpenseCategories(db);
+      await _createIndexes(db);
+    }
+  }
+
+  static const List<String> _indexStatements = [
+    'CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses (date)',
+    'CREATE INDEX IF NOT EXISTS idx_expenses_account ON expenses (accountId)',
+    'CREATE INDEX IF NOT EXISTS idx_expenses_category ON expenses (category)',
+    'CREATE INDEX IF NOT EXISTS idx_incomes_date ON incomes (date)',
+    'CREATE INDEX IF NOT EXISTS idx_incomes_account ON incomes (accountId)',
+    'CREATE INDEX IF NOT EXISTS idx_transfers_date ON transfers (date)',
+    'CREATE INDEX IF NOT EXISTS idx_udhar_settlements_udhar '
+        'ON udhar_settlements (udharId)',
+  ];
+
+  static Future<void> _createIndexes(DatabaseExecutor db) async {
+    for (final sql in _indexStatements) {
+      await db.execute(sql);
+    }
+  }
+
+  /// Rewrites expenses that still store a category *name* (pre-v3 data or old
+  /// backups) to the matching category id, so joins can use `c.id` only.
+  /// Rows with no matching category are left as they are.
+  static Future<void> normalizeLegacyExpenseCategories(
+    DatabaseExecutor db,
+  ) async {
+    await db.rawUpdate('''
+      UPDATE expenses
+      SET category = (
+        SELECT c.id FROM categories c
+        WHERE c.name = expenses.category COLLATE NOCASE
+        ORDER BY c.isSystem DESC
+        LIMIT 1
+      )
+      WHERE category NOT IN (SELECT id FROM categories)
+        AND EXISTS (
+          SELECT 1 FROM categories c
+          WHERE c.name = expenses.category COLLATE NOCASE
+        )
+    ''');
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -322,6 +367,8 @@ class DatabaseHelper {
       )
     ''');
 
+    await _createIndexes(db);
+
     // Insert default accounts
     await db.insert('accounts', {
       'id': 'cash',
@@ -407,8 +454,8 @@ class DatabaseHelper {
     final db = await database;
     return await db.query(
       'expenses',
-      where: 'date >= ? AND date <= ?',
-      whereArgs: [start.toIso8601String(), end.toIso8601String()],
+      where: 'date >= ? AND date < ?',
+      whereArgs: [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
       orderBy: 'date DESC',
     );
   }

@@ -7,3 +7,16 @@ class InsufficientBalanceException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Thrown when deleting an account that still has records or money in it.
+class AccountInUseException implements Exception {
+  final String message;
+
+  AccountInUseException([
+    this.message =
+        'This account has transactions or a balance and cannot be deleted.',
+  ]);
+
+  @override
+  String toString() => message;
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/errors/app_exceptions.dart';
 import '../../data/models/account_model.dart';
 import '../../data/repositories/account_repository.dart';
 
@@ -173,8 +174,9 @@ class AccountProvider extends ChangeNotifier {
     }
   }
 
-  /// Delete account
-  Future<void> deleteAccount(String id) async {
+  /// Deletes an empty account. Returns false (with [error] set) when the
+  /// account is still in use or the delete failed.
+  Future<bool> deleteAccount(String id) async {
     try {
       _isLoading = true;
       notifyListeners();
@@ -182,9 +184,13 @@ class AccountProvider extends ChangeNotifier {
       await _repository.deleteAccount(id);
 
       await loadAccounts(showLoading: false);
+      return true;
+    } on AccountInUseException catch (e) {
+      _error = e.message;
+      return false;
     } catch (e) {
       _error = 'Failed to delete account: $e';
-      notifyListeners();
+      return false;
     } finally {
       _isLoading = false;
       notifyListeners();

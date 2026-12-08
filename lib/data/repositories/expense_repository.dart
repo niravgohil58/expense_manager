@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/database/database_helper.dart';
 import '../models/expense_model.dart';
 import '../models/category_model.dart';
 import '../models/transfer_model.dart';
+import '../query/date_bounds.dart';
 import '../query/expense_filters.dart';
 import 'account_repository.dart';
 
@@ -75,7 +77,7 @@ class ExpenseRepository {
         c.isEnabled as categoryIsEnabled,
         c.isSystem as categoryIsSystem
       FROM $_expenseTable e
-      LEFT JOIN categories c ON e.category = c.id OR (e.category = c.name COLLATE NOCASE) -- Handle legacy enum strings
+      LEFT JOIN categories c ON e.category = c.id
       ORDER BY e.date DESC
     ''');
     
@@ -109,7 +111,7 @@ class ExpenseRepository {
         c.isEnabled as categoryIsEnabled,
         c.isSystem as categoryIsSystem
       FROM $_expenseTable e
-      LEFT JOIN categories c ON e.category = c.id OR (e.category = c.name COLLATE NOCASE)
+      LEFT JOIN categories c ON e.category = c.id
       WHERE 1 = 1
     ''');
 
@@ -120,8 +122,8 @@ class ExpenseRepository {
       args.add(filters.startDate!.toIso8601String());
     }
     if (filters.endDate != null) {
-      buffer.write(' AND e.date <= ?');
-      args.add(filters.endDate!.toIso8601String());
+      buffer.write(' AND e.date < ?');
+      args.add(exclusiveEnd(filters.endDate!).toIso8601String());
     }
     if (filters.categoryId != null) {
       buffer.write(' AND e.category = ?');
@@ -162,7 +164,7 @@ class ExpenseRepository {
         c.isEnabled as categoryIsEnabled,
         c.isSystem as categoryIsSystem
       FROM $_expenseTable e
-      LEFT JOIN categories c ON e.category = c.id OR (e.category = c.name COLLATE NOCASE)
+      LEFT JOIN categories c ON e.category = c.id
       WHERE e.id = ?
     ''', [id]);
     
@@ -182,10 +184,10 @@ class ExpenseRepository {
         c.isEnabled as categoryIsEnabled,
         c.isSystem as categoryIsSystem
       FROM $_expenseTable e
-      LEFT JOIN categories c ON e.category = c.id OR (e.category = c.name COLLATE NOCASE)
-      WHERE e.date >= ? AND e.date <= ?
+      LEFT JOIN categories c ON e.category = c.id
+      WHERE e.date >= ? AND e.date < ?
       ORDER BY e.date DESC
-    ''', [start.toIso8601String(), end.toIso8601String()]);
+    ''', [start.toIso8601String(), exclusiveEnd(end).toIso8601String()]);
 
     return results.map((map) => Expense.fromMap(map)).toList();
   }
@@ -203,7 +205,7 @@ class ExpenseRepository {
         c.isEnabled as categoryIsEnabled,
         c.isSystem as categoryIsSystem
       FROM $_expenseTable e
-      LEFT JOIN categories c ON e.category = c.id OR (e.category = c.name COLLATE NOCASE)
+      LEFT JOIN categories c ON e.category = c.id
       WHERE e.category = ?
       ORDER BY e.date DESC
     ''', [category.id]);
@@ -222,13 +224,13 @@ class ExpenseRepository {
   Future<Map<int, double>> getMonthlyTotalsForYear(int year) async {
     final db = await _dbHelper.database;
     final start = DateTime(year, 1, 1).toIso8601String();
-    final end = DateTime(year, 12, 31, 23, 59, 59).toIso8601String();
+    final end = DateTime(year + 1, 1, 1).toIso8601String();
     final results = await db.rawQuery('''
       SELECT 
         CAST(strftime('%m', date) AS INTEGER) AS m,
         SUM(amount) AS total
       FROM $_expenseTable
-      WHERE date >= ? AND date <= ?
+      WHERE date >= ? AND date < ?
       GROUP BY m
     ''', [start, end]);
 
@@ -270,10 +272,30 @@ class ExpenseRepository {
     return result;
   }
 
-  /// Revert ledger for [original], apply new amounts for [updated], persist row.
-  Future<void> updateExpenseWithLedger(Expense original, Expense updated) async {
+  /// Reads the stored row for [id] inside [txn]; the in-memory list may be stale.
+  Future<Map<String, Object?>> _storedExpense(Transaction txn, String id) async {
+    final rows = await txn.query(
+      _expenseTable,
+      columns: ['amount', 'accountId', 'attachmentPath'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('Expense not found: $id');
+    return rows.first;
+  }
+
+  /// Reverts the stored expense, applies [updated], and persists the row.
+  Future<void> updateExpenseWithLedger(Expense updated) async {
+    String? oldAttachment;
     await _dbHelper.transaction((txn) async {
-      await _accountRepository.applyBalanceDeltaTxn(txn, original.accountId, original.amount);
+      final stored = await _storedExpense(txn, updated.id);
+      oldAttachment = stored['attachmentPath'] as String?;
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        stored['accountId'] as String,
+        (stored['amount'] as num).toDouble(),
+      );
       await _accountRepository.applyBalanceDeltaTxn(txn, updated.accountId, -updated.amount);
       await txn.update(
         _expenseTable,
@@ -282,18 +304,25 @@ class ExpenseRepository {
         whereArgs: [updated.id],
       );
     });
-    if (original.attachmentPath != updated.attachmentPath) {
-      await _deleteReceiptIfExists(original.attachmentPath);
+    if (oldAttachment != updated.attachmentPath) {
+      await _deleteReceiptIfExists(oldAttachment);
     }
   }
 
-  /// Delete expense row and credit balance back in one transaction.
-  Future<void> deleteExpenseWithLedger(Expense expense) async {
+  /// Deletes the expense and credits its amount back in one transaction.
+  Future<void> deleteExpenseWithLedger(String id) async {
+    String? attachment;
     await _dbHelper.transaction((txn) async {
-      await txn.delete(_expenseTable, where: 'id = ?', whereArgs: [expense.id]);
-      await _accountRepository.applyBalanceDeltaTxn(txn, expense.accountId, expense.amount);
+      final stored = await _storedExpense(txn, id);
+      attachment = stored['attachmentPath'] as String?;
+      await txn.delete(_expenseTable, where: 'id = ?', whereArgs: [id]);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        stored['accountId'] as String,
+        (stored['amount'] as num).toDouble(),
+      );
     });
-    await _deleteReceiptIfExists(expense.attachmentPath);
+    await _deleteReceiptIfExists(attachment);
   }
 
   // ============ TRANSFER OPERATIONS ============
@@ -337,10 +366,19 @@ class ExpenseRepository {
   }
 
   /// Delete transfer and revert account balances atomically.
+  ///
+  /// The receiving account may go negative if the money was already spent:
+  /// undoing a record must always be possible.
   Future<void> deleteTransfer(String id) async {
-    final transfer = await getTransferById(id);
-    if (transfer == null) return;
     await _dbHelper.transaction((txn) async {
+      final rows = await txn.query(
+        _transferTable,
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      final transfer = Transfer.fromMap(rows.first);
       await _accountRepository.applyBalanceDeltaTxn(
         txn,
         transfer.fromAccountId,
@@ -350,6 +388,7 @@ class ExpenseRepository {
         txn,
         transfer.toAccountId,
         -transfer.amount,
+        allowNegative: true,
       );
       await txn.delete(_transferTable, where: 'id = ?', whereArgs: [id]);
     });

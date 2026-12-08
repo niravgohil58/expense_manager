@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/database/database_helper.dart';
 import '../../core/errors/app_exceptions.dart';
+import '../../core/money/money.dart';
 import '../models/account_model.dart';
 
 /// Repository for Account database operations
@@ -33,7 +34,7 @@ class AccountRepository {
       throw StateError('Account not found: $accountId');
     }
     final balance = (rows.first['balance'] as num).toDouble();
-    final newBalance = balance + delta;
+    final newBalance = roundMoney(balance + delta);
     if (!allowNegative && newBalance < -_epsilon) {
       throw InsufficientBalanceException(
         'Insufficient balance (have ${balance.toStringAsFixed(2)}, need ${(-delta).toStringAsFixed(2)})',
@@ -76,7 +77,7 @@ class AccountRepository {
 
   /// Update account balance
   Future<void> updateBalance(String accountId, double newBalance) async {
-    await _dbHelper.updateAccountBalance(accountId, newBalance);
+    await _dbHelper.updateAccountBalance(accountId, roundMoney(newBalance));
   }
 
   /// Add amount to account balance
@@ -127,7 +128,7 @@ class AccountRepository {
       id: const Uuid().v4(),
       name: name,
       type: type,
-      balance: balance,
+      balance: roundMoney(balance),
       createdAt: now,
       updatedAt: now,
     );
@@ -135,8 +136,46 @@ class AccountRepository {
     await _dbHelper.insert(_tableName, account.toMap());
   }
 
-  /// Delete account
+  static const String defaultCashAccountId = 'cash';
+
+  /// Tables and columns that point at an account.
+  static const List<(String, String)> _accountReferences = [
+    ('expenses', 'accountId'),
+    ('incomes', 'accountId'),
+    ('transfers', 'fromAccountId'),
+    ('transfers', 'toAccountId'),
+    ('udhar', 'accountId'),
+    ('udhar_settlements', 'accountId'),
+    ('recurring_templates', 'accountId'),
+  ];
+
+  /// Deletes an empty account.
+  ///
+  /// Throws [AccountInUseException] for the default Cash account, for an
+  /// account with a non-zero balance (deleting it would silently change the
+  /// total), or for one that any record still references.
   Future<void> deleteAccount(String id) async {
-    await _dbHelper.delete(_tableName, id);
+    if (id == defaultCashAccountId) throw AccountInUseException();
+    await _dbHelper.transaction((txn) async {
+      final rows = await txn.query(
+        _tableName,
+        columns: ['balance'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      if ((rows.first['balance'] as num).abs() > _epsilon) {
+        throw AccountInUseException();
+      }
+      for (final (table, column) in _accountReferences) {
+        final used = await txn.rawQuery(
+          'SELECT 1 FROM $table WHERE $column = ? LIMIT 1',
+          [id],
+        );
+        if (used.isNotEmpty) throw AccountInUseException();
+      }
+      await txn.delete(_tableName, where: 'id = ?', whereArgs: [id]);
+    });
   }
 }

@@ -41,16 +41,16 @@ void main() {
       expect((await repo.getAccountById(bankId))!.balance, 0);
     });
 
-    test('subtractFromBalance rejects below epsilon', () async {
+    test('subtractFromBalance rejects overdrawing by one cent', () async {
       final repo = AccountRepository();
-      await repo.updateBalance('cash', 0.005);
+      await repo.updateBalance('cash', 0.05);
 
       await expectLater(
-        repo.subtractFromBalance('cash', 0.01),
+        repo.subtractFromBalance('cash', 0.06),
         throwsA(isA<InsufficientBalanceException>()),
       );
 
-      expect((await repo.getAccountById('cash'))!.balance, closeTo(0.005, 1e-12));
+      expect((await repo.getAccountById('cash'))!.balance, closeTo(0.05, 1e-12));
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/errors/app_exceptions.dart';
 import '../../data/models/income_model.dart';
 import '../../data/query/income_filters.dart';
+import '../../data/query/date_bounds.dart';
 import '../../data/repositories/income_repository.dart';
 import 'account_provider.dart';
 
@@ -42,8 +43,7 @@ class IncomeProvider extends ChangeNotifier {
 
     double total = 0;
     for (final income in _incomes) {
-      if (income.date.isAfter(start.subtract(const Duration(seconds: 1))) &&
-          income.date.isBefore(end.add(const Duration(seconds: 1)))) {
+      if (isWithinRange(income.date, start, end)) {
         total += income.amount;
       }
     }
@@ -144,9 +144,7 @@ class IncomeProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final original =
-          _incomes.firstWhere((e) => e.id == updated.id);
-      await _repository.updateIncomeWithLedger(original, updated);
+      await _repository.updateIncomeWithLedger(updated);
       await loadIncomes(showLoading: false);
       await _accountProvider.loadAccounts(showLoading: false);
       return true;
@@ -166,8 +164,7 @@ class IncomeProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final income = _incomes.firstWhere((e) => e.id == id);
-      await _repository.deleteIncomeWithLedger(income);
+      await _repository.deleteIncomeWithLedger(id);
       await loadIncomes(showLoading: false);
       await _accountProvider.loadAccounts(showLoading: false);
       return true;

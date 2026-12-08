@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/database/database_helper.dart';
+import '../../core/money/money.dart';
 import '../models/udhar_model.dart';
 import '../models/udhar_settlement_model.dart';
 import 'account_repository.dart';
@@ -15,10 +16,11 @@ class UdharRepository {
     DatabaseHelper? dbHelper,
     Uuid? uuid,
     AccountRepository? accountRepository,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        _uuid = uuid ?? const Uuid(),
-        _accountRepository =
-            accountRepository ?? AccountRepository(dbHelper: dbHelper ?? DatabaseHelper.instance);
+  }) : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+       _uuid = uuid ?? const Uuid(),
+       _accountRepository =
+           accountRepository ??
+           AccountRepository(dbHelper: dbHelper ?? DatabaseHelper.instance);
 
   static const String _udharTable = 'udhar';
   static const String _settlementTable = 'udhar_settlements';
@@ -75,33 +77,27 @@ class UdharRepository {
 
   /// Get all udhar of type 'dena' (money given - receivable)
   Future<List<Udhar>> getUdharDena() async {
-    final maps = await _dbHelper.queryWhere(
-      _udharTable,
-      'type = ?',
-      [UdharType.dena.name],
-    );
+    final maps = await _dbHelper.queryWhere(_udharTable, 'type = ?', [
+      UdharType.dena.name,
+    ]);
     return maps.map((map) => Udhar.fromMap(map)).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
   }
 
   /// Get all udhar of type 'lena' (money taken - payable)
   Future<List<Udhar>> getUdharLena() async {
-    final maps = await _dbHelper.queryWhere(
-      _udharTable,
-      'type = ?',
-      [UdharType.lena.name],
-    );
+    final maps = await _dbHelper.queryWhere(_udharTable, 'type = ?', [
+      UdharType.lena.name,
+    ]);
     return maps.map((map) => Udhar.fromMap(map)).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
   }
 
   /// Get pending udhar records
   Future<List<Udhar>> getPendingUdhar() async {
-    final maps = await _dbHelper.queryWhere(
-      _udharTable,
-      'status != ?',
-      [UdharStatus.completed.name],
-    );
+    final maps = await _dbHelper.queryWhere(_udharTable, 'status != ?', [
+      UdharStatus.completed.name,
+    ]);
     return maps.map((map) => Udhar.fromMap(map)).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
   }
@@ -132,12 +128,25 @@ class UdharRepository {
   }
 
   /// Delete udhar, reverse all ledger effects, remove settlements.
+  ///
+  /// Reversals may take a balance below zero (e.g. borrowed money already
+  /// spent): deleting a record must always be possible.
   Future<void> deleteUdhar(String id) async {
-    final udhar = await getUdharById(id);
-    if (udhar == null) return;
-    final settlements = await getSettlementsForUdhar(id);
-
     await _dbHelper.transaction((txn) async {
+      final udharRows = await txn.query(
+        _udharTable,
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (udharRows.isEmpty) return;
+      final udhar = Udhar.fromMap(udharRows.first);
+      final settlements = (await txn.query(
+        _settlementTable,
+        where: 'udharId = ?',
+        whereArgs: [id],
+      )).map(UdharSettlement.fromMap).toList();
+
       for (final s in settlements) {
         await _reverseSettlementBalance(txn, udhar.type, s);
         await txn.delete(_settlementTable, where: 'id = ?', whereArgs: [s.id]);
@@ -153,17 +162,37 @@ class UdharRepository {
     UdharSettlement s,
   ) async {
     if (type == UdharType.dena) {
-      await _accountRepository.applyBalanceDeltaTxn(txn, s.accountId, -s.amount);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        s.accountId,
+        -s.amount,
+        allowNegative: true,
+      );
     } else {
-      await _accountRepository.applyBalanceDeltaTxn(txn, s.accountId, s.amount);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        s.accountId,
+        s.amount,
+        allowNegative: true,
+      );
     }
   }
 
   Future<void> _reversePrincipal(Transaction txn, Udhar udhar) async {
     if (udhar.type == UdharType.dena) {
-      await _accountRepository.applyBalanceDeltaTxn(txn, udhar.accountId, udhar.amount);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        udhar.accountId,
+        udhar.amount,
+        allowNegative: true,
+      );
     } else {
-      await _accountRepository.applyBalanceDeltaTxn(txn, udhar.accountId, -udhar.amount);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        udhar.accountId,
+        -udhar.amount,
+        allowNegative: true,
+      );
     }
   }
 
@@ -188,7 +217,11 @@ class UdharRepository {
     );
 
     await _dbHelper.transaction((txn) async {
-      final udharRows = await txn.query(_udharTable, where: 'id = ?', whereArgs: [udharId]);
+      final udharRows = await txn.query(
+        _udharTable,
+        where: 'id = ?',
+        whereArgs: [udharId],
+      );
       if (udharRows.isEmpty) {
         throw StateError('Udhar not found: $udharId');
       }
@@ -200,7 +233,7 @@ class UdharRepository {
 
       await txn.insert(_settlementTable, settlement.toMap());
 
-      final newPaidAmount = udhar.paidAmount + amount;
+      final newPaidAmount = roundMoney(udhar.paidAmount + amount);
       final newStatus = newPaidAmount >= udhar.amount - _eps
           ? UdharStatus.completed
           : UdharStatus.partial;
@@ -245,19 +278,33 @@ class UdharRepository {
       if (rows.isEmpty) return;
       final settlement = UdharSettlement.fromMap(rows.first);
 
-      final udharRows = await txn.query(_udharTable, where: 'id = ?', whereArgs: [settlement.udharId]);
+      final udharRows = await txn.query(
+        _udharTable,
+        where: 'id = ?',
+        whereArgs: [settlement.udharId],
+      );
       if (udharRows.isEmpty) {
         throw StateError('Udhar missing for settlement');
       }
       final udhar = Udhar.fromMap(udharRows.first);
 
       if (udhar.type == UdharType.dena) {
-        await _accountRepository.applyBalanceDeltaTxn(txn, settlement.accountId, -settlement.amount);
+        await _accountRepository.applyBalanceDeltaTxn(
+          txn,
+          settlement.accountId,
+          -settlement.amount,
+          allowNegative: true,
+        );
       } else {
-        await _accountRepository.applyBalanceDeltaTxn(txn, settlement.accountId, settlement.amount);
+        await _accountRepository.applyBalanceDeltaTxn(
+          txn,
+          settlement.accountId,
+          settlement.amount,
+          allowNegative: true,
+        );
       }
 
-      final rawPaid = udhar.paidAmount - settlement.amount;
+      final rawPaid = roundMoney(udhar.paidAmount - settlement.amount);
       final newPaid = rawPaid.clamp(0.0, udhar.amount);
       final UdharStatus newStatus;
       if (newPaid <= _eps) {
@@ -270,12 +317,22 @@ class UdharRepository {
 
       await txn.update(
         _udharTable,
-        udhar.copyWith(paidAmount: newPaid, status: newStatus, updatedAt: DateTime.now()).toMap(),
+        udhar
+            .copyWith(
+              paidAmount: newPaid,
+              status: newStatus,
+              updatedAt: DateTime.now(),
+            )
+            .toMap(),
         where: 'id = ?',
         whereArgs: [udhar.id],
       );
 
-      await txn.delete(_settlementTable, where: 'id = ?', whereArgs: [settlementId]);
+      await txn.delete(
+        _settlementTable,
+        where: 'id = ?',
+        whereArgs: [settlementId],
+      );
     });
   }
 }
