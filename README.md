@@ -40,7 +40,7 @@ After cloning, always run **`flutter pub get`** so `.dart_tool/` and plugin regi
   4. Fill `storePassword`, `keyPassword`, `keyAlias`, `storeFile` in `key.properties`.
   5. Build: `flutter build appbundle` (Play Store) or `flutter build apk --release`.
 
-  Without `key.properties`, **release** builds fall back to **debug signing** (fine for local QA only; **not** for Play upload).
+  Without `key.properties`, **release** builds now **fail** so a debug-signed build can't be uploaded by mistake. For a local QA build only: `flutter build apk --release --android-project-arg allowDebugSigningForRelease=true`.
 
 - **iOS**: Configure signing & capabilities in Xcode for your Apple Developer team; `ITSAppUsesNonExemptEncryption` is set to **false** for standard app encryption only—adjust if your legal/compliance review requires otherwise.
 

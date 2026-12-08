@@ -57,6 +57,23 @@ android {
     }
 }
 
+// A release build without android/key.properties would be signed with the
+// debug key and rejected by Play (or, worse, uploaded to a new listing).
+// Fail early instead. For local QA only, opt in with:
+//   flutter build apk --release --android-project-arg allowDebugSigningForRelease=true
+gradle.taskGraph.whenReady {
+    val buildingRelease = allTasks.any { it.project == project && it.name.contains("Release") }
+    if (buildingRelease && !releaseSigningConfigured &&
+        !project.hasProperty("allowDebugSigningForRelease")
+    ) {
+        throw GradleException(
+            "Release build needs android/key.properties (see key.properties.example). " +
+                "For a local test build only, pass " +
+                "--android-project-arg allowDebugSigningForRelease=true",
+        )
+    }
+}
+
 flutter {
     source = "../.."
 }
