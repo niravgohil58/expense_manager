@@ -3,9 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../preferences/app_preferences.dart';
+import '../diagnostics/crash_reporter.dart';
 import 'purchase_constants.dart';
+import 'remove_ads_entitlement.dart';
 
 /// Events emitted by [PurchaseService] after a purchase attempt.
 enum PurchaseEvent { success, cancelled, error }
@@ -95,6 +98,54 @@ class PurchaseService {
       );
     } else {
       debugPrint('[PurchaseService] no products found in store.');
+    }
+
+    await _syncEntitlementWithStore();
+  }
+
+  /// Re-checks Remove Ads ownership with Google Play on every launch.
+  ///
+  /// Grants it back after a reinstall or data clear, and revokes it after a
+  /// refund. iOS is left to the manual Restore button, because an automatic
+  /// restore there can prompt for the Apple ID password.
+  Future<void> _syncEntitlementWithStore() async {
+    if (!Platform.isAndroid) return;
+    try {
+      final addition = _iap
+          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+      final response = await addition.queryPastPurchases();
+      final decision = evaluateRemoveAdsEntitlement(
+        queryFailed: response.error != null,
+        ownedPurchases: response.pastPurchases,
+      );
+      debugPrint(
+        '[PurchaseService] ownership check: $decision '
+        '(error=${response.error?.message})',
+      );
+
+      switch (decision) {
+        case RemoveAdsEntitlement.grant:
+          for (final p in response.pastPurchases) {
+            if (p.productID == PurchaseConstants.removeAdsProductId &&
+                p.pendingCompletePurchase) {
+              await _iap.completePurchase(p);
+            }
+          }
+          if (!_prefs.adsRemoved) {
+            await _prefs.setAdsRemoved(true);
+            _purchaseResultController.add(PurchaseEvent.success);
+          }
+        case RemoveAdsEntitlement.revoke:
+          if (_prefs.adsRemoved) {
+            // Ads come back from the next launch; the current session stays
+            // ad-free rather than popping ads in mid-use.
+            await _prefs.setAdsRemoved(false);
+          }
+        case RemoveAdsEntitlement.keep:
+          break;
+      }
+    } catch (e, st) {
+      CrashReporter.recordNonFatal(e, st, reason: 'purchase ownership check');
     }
   }
 
