@@ -137,7 +137,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'நீங்கள் தயாராக இருக்கும்போது அமைப்புகளில் இருந்து என்க்ரிப்ட் செய்யப்பட்ட காப்புப்பிரதி.';
+      'நீங்கள் தயாராக இருக்கும்போது அமைப்புகளில் இருந்து உங்கள் தரவின் காப்புப்பிரதியை எடுக்கவும்.';
 
   @override
   String get onboardingSlide3Bullet3 =>

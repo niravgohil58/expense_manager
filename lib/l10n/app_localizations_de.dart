@@ -137,7 +137,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'Verschlüsseltes Backup in den Einstellungen, wenn Sie bereit sind.';
+      'Sichern Sie Ihre Daten in den Einstellungen, wenn Sie bereit sind.';
 
   @override
   String get onboardingSlide3Bullet3 =>

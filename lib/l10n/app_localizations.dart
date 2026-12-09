@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSlide3Bullet2.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted backup from Settings when you\'re ready.'**
+  /// **'Back up your data from Settings when you\'re ready.'**
   String get onboardingSlide3Bullet2;
 
   /// No description provided for @onboardingSlide3Bullet3.

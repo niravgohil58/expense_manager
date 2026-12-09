@@ -136,7 +136,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'तयार असताना सेटिंग्जमधून एन्क्रिप्टेड बॅकअप घ्या.';
+      'तयार असताना सेटिंग्जमधून तुमच्या डेटाचा बॅकअप घ्या.';
 
   @override
   String get onboardingSlide3Bullet3 =>

@@ -9,8 +9,7 @@ import '../../core/constants/text_styles.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/lock_provider.dart';
 
-
-/// First-time or change PIN: saves SHA-256 hash via [LockProvider.setPin].
+/// First-time or change PIN: saves a PBKDF2 hash via [LockProvider.setPin].
 class SetPinScreen extends StatefulWidget {
   const SetPinScreen({super.key});
 
@@ -35,7 +34,9 @@ class _SetPinScreenState extends State<SetPinScreen> {
     final b = _confirm.text.trim();
     if (a.length < 4 || b.length < 4) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.pinAtLeast4Digits)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.pinAtLeast4Digits),
+        ),
       );
       return;
     }
@@ -49,14 +50,13 @@ class _SetPinScreenState extends State<SetPinScreen> {
     final lock = context.read<LockProvider>();
     try {
       await lock.setPin(a);
-      await lock.verifyPin(a);
       if (!mounted) return;
       context.pop();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -75,60 +75,60 @@ class _SetPinScreenState extends State<SetPinScreen> {
       body: SafeArea(
         top: false,
         child: Padding(
-        padding: DesignConstants.screenPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.pinDescription,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: DesignConstants.spacingLg),
-            TextField(
-              controller: _pin,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(12),
-              ],
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.pinLabel,
-                border: const OutlineInputBorder(
-                  borderRadius: DesignConstants.borderRadiusMd,
+          padding: DesignConstants.screenPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                AppLocalizations.of(context)!.pinDescription,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
-            ),
-            const SizedBox(height: DesignConstants.spacingMd),
-            TextField(
-              controller: _confirm,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(12),
-              ],
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.pinConfirmLabel,
-                border: const OutlineInputBorder(
-                  borderRadius: DesignConstants.borderRadiusMd,
+              const SizedBox(height: DesignConstants.spacingLg),
+              TextField(
+                controller: _pin,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(12),
+                ],
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.pinLabel,
+                  border: const OutlineInputBorder(
+                    borderRadius: DesignConstants.borderRadiusMd,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: DesignConstants.spacingLg),
-            FilledButton(
-              onPressed: _busy ? null : _save,
-              child: Text(
-                _busy
-                    ? AppLocalizations.of(context)!.pinSaving
-                    : AppLocalizations.of(context)!.pinSave,
+              const SizedBox(height: DesignConstants.spacingMd),
+              TextField(
+                controller: _confirm,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(12),
+                ],
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.pinConfirmLabel,
+                  border: const OutlineInputBorder(
+                    borderRadius: DesignConstants.borderRadiusMd,
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: DesignConstants.spacingLg),
+              FilledButton(
+                onPressed: _busy ? null : _save,
+                child: Text(
+                  _busy
+                      ? AppLocalizations.of(context)!.pinSaving
+                      : AppLocalizations.of(context)!.pinSave,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

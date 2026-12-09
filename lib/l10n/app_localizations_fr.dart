@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'Sauvegarde cryptée depuis les Paramètres quand vous êtes prêt.';
+      'Sauvegardez vos données depuis les Paramètres quand vous êtes prêt.';
 
   @override
   String get onboardingSlide3Bullet3 =>

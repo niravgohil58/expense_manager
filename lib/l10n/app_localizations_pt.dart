@@ -137,7 +137,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'Backup criptografado nas Configurações quando estiver pronto.';
+      'Faça backup dos seus dados nas Configurações quando estiver pronto.';
 
   @override
   String get onboardingSlide3Bullet3 =>

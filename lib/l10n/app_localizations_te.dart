@@ -137,7 +137,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'సిద్ధంగా ఉన్నప్పుడు సెట్టింగుల నుండి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ తీసుకోండి.';
+      'సిద్ధంగా ఉన్నప్పుడు సెట్టింగుల నుండి మీ డేటాను బ్యాకప్ తీసుకోండి.';
 
   @override
   String get onboardingSlide3Bullet3 =>

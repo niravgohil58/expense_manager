@@ -137,7 +137,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'Copia de seguridad cifrada desde Configuración cuando esté listo.';
+      'Haga una copia de seguridad de sus datos desde Configuración cuando esté listo.';
 
   @override
   String get onboardingSlide3Bullet3 =>

@@ -135,7 +135,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'જ્યારે તમે તૈયાર હોવ ત્યારે સેટિંગ્સમાંથી એન્ક્રિપ્ટેડ બેકઅપ લો.';
+      'જ્યારે તમે તૈયાર હોવ ત્યારે સેટિંગ્સમાંથી તમારા ડેટાનો બેકઅપ લો.';
 
   @override
   String get onboardingSlide3Bullet3 =>

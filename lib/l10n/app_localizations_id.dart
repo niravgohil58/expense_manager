@@ -137,7 +137,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingSlide3Bullet2 =>
-      'Pencadangan terenkripsi dari Pengaturan saat Anda siap.';
+      'Cadangkan data Anda dari Pengaturan saat Anda siap.';
 
   @override
   String get onboardingSlide3Bullet3 =>
