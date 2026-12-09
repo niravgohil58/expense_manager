@@ -52,8 +52,7 @@ class _AdaptiveBannerBodyState extends State<_AdaptiveBannerBody> {
 
   Future<void> _load() async {
     final width = MediaQuery.sizeOf(context).width.truncate();
-    final size =
-        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted || size == null) return;
 
     final banner = BannerAd(
