@@ -624,6 +624,47 @@ class AppLocalizationsTe extends AppLocalizations {
   String get settingsBackupRestored => 'బ్యాకప్ పునరుద్ధరించబడింది';
 
   @override
+  String get backupEncryptTitle => 'బ్యాకప్‌ను పాస్‌ఫ్రేజ్‌తో రక్షించాలా?';
+
+  @override
+  String get backupEncryptBody =>
+      'బ్యాకప్ ఎన్‌క్రిప్ట్ చేయబడుతుంది. దాన్ని రీస్టోర్ చేయడానికి ఈ పాస్‌ఫ్రేజ్ అవసరం. మర్చిపోతే బ్యాకప్‌ను తిరిగి పొందలేరు.';
+
+  @override
+  String get backupPassphraseLabel => 'పాస్‌ఫ్రేజ్';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'పాస్‌ఫ్రేజ్‌ను నిర్ధారించండి';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'కనీసం $min అక్షరాలు ఉపయోగించండి.';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'పాస్‌ఫ్రేజ్‌లు సరిపోలలేదు.';
+
+  @override
+  String get backupEncryptAction => 'ఎన్‌క్రిప్ట్ చేసి సేవ్ చేయండి';
+
+  @override
+  String get backupSaveUnencrypted => 'ఎన్‌క్రిప్షన్ లేకుండా సేవ్ చేయండి';
+
+  @override
+  String get backupEnterPassphraseTitle => 'ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'ఈ బ్యాకప్ సృష్టించినప్పుడు ఎంచుకున్న పాస్‌ఫ్రేజ్‌ను నమోదు చేయండి.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'పాస్‌ఫ్రేజ్ తప్పు, లేదా ఫైల్ మార్చబడింది.';
+
+  @override
+  String get backupDecryptAction => 'అన్‌లాక్ చేసి రీస్టోర్ చేయండి';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'చెల్లని బ్యాకప్:$error';
   }

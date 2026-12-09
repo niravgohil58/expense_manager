@@ -628,6 +628,48 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsBackupRestored => 'Sicherung wiederhergestellt';
 
   @override
+  String get backupEncryptTitle => 'Sicherung mit Passphrase schützen?';
+
+  @override
+  String get backupEncryptBody =>
+      'Die Sicherung wird verschlüsselt. Sie benötigen diese Passphrase zur Wiederherstellung. Wenn Sie sie vergessen, kann die Sicherung nicht wiederhergestellt werden.';
+
+  @override
+  String get backupPassphraseLabel => 'Passphrase';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Passphrase bestätigen';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'Verwenden Sie mindestens $min Zeichen.';
+  }
+
+  @override
+  String get backupPassphraseMismatch =>
+      'Die Passphrasen stimmen nicht überein.';
+
+  @override
+  String get backupEncryptAction => 'Verschlüsseln und speichern';
+
+  @override
+  String get backupSaveUnencrypted => 'Ohne Verschlüsselung speichern';
+
+  @override
+  String get backupEnterPassphraseTitle => 'Verschlüsselte Sicherung';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'Geben Sie die Passphrase ein, die Sie beim Erstellen dieser Sicherung gewählt haben.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Falsche Passphrase oder die Datei wurde verändert.';
+
+  @override
+  String get backupDecryptAction => 'Entsperren und wiederherstellen';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'Ungültige Sicherung:$error';
   }

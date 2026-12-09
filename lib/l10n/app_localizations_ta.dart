@@ -628,6 +628,50 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settingsBackupRestored => 'காப்புப்பிரதி மீட்டெடுக்கப்பட்டது';
 
   @override
+  String get backupEncryptTitle =>
+      'காப்புப்பிரதியை கடவுச்சொற்றொடரால் பாதுகாக்கவா?';
+
+  @override
+  String get backupEncryptBody =>
+      'காப்புப்பிரதி என்க்ரிப்ட் செய்யப்படும். அதை மீட்டெடுக்க இந்தக் கடவுச்சொற்றொடர் தேவை. அதை மறந்துவிட்டால் காப்புப்பிரதியை மீட்க முடியாது.';
+
+  @override
+  String get backupPassphraseLabel => 'கடவுச்சொற்றொடர்';
+
+  @override
+  String get backupPassphraseConfirmLabel =>
+      'கடவுச்சொற்றொடரை உறுதிப்படுத்தவும்';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'குறைந்தது $min எழுத்துகளைப் பயன்படுத்தவும்.';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'கடவுச்சொற்றொடர்கள் பொருந்தவில்லை.';
+
+  @override
+  String get backupEncryptAction => 'என்க்ரிப்ட் செய்து சேமி';
+
+  @override
+  String get backupSaveUnencrypted => 'என்க்ரிப்ஷன் இல்லாமல் சேமி';
+
+  @override
+  String get backupEnterPassphraseTitle =>
+      'என்க்ரிப்ட் செய்யப்பட்ட காப்புப்பிரதி';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'இந்தக் காப்புப்பிரதியை உருவாக்கும்போது தேர்ந்தெடுத்த கடவுச்சொற்றொடரை உள்ளிடவும்.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'கடவுச்சொற்றொடர் தவறு, அல்லது கோப்பு மாற்றப்பட்டுள்ளது.';
+
+  @override
+  String get backupDecryptAction => 'திறந்து மீட்டெடு';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'தவறான காப்புப்பிரதி:$error';
   }

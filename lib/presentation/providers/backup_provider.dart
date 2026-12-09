@@ -13,23 +13,27 @@ class BackupProvider extends ChangeNotifier {
   bool _busy = false;
   bool get isBusy => _busy;
 
-  /// Saves backup JSON under app documents; returns absolute file path.
-  Future<String> exportToDocumentsFile() async {
+  /// Saves a backup under app documents (encrypted when [passphrase] is set);
+  /// returns the absolute file path.
+  Future<String> exportToDocumentsFile({String? passphrase}) async {
     _busy = true;
     notifyListeners();
     try {
-      return await _service.exportToDocumentsFile();
+      return await _service.exportToDocumentsFile(passphrase: passphrase);
     } finally {
       _busy = false;
       notifyListeners();
     }
   }
 
-  Future<void> importFromJsonString(String jsonString) async {
+  Future<void> importFromJsonString(
+    String jsonString, {
+    String? passphrase,
+  }) async {
     _busy = true;
     notifyListeners();
     try {
-      await _service.importFromJsonString(jsonString);
+      await _service.importFromJsonString(jsonString, passphrase: passphrase);
     } finally {
       _busy = false;
       notifyListeners();

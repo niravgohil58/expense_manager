@@ -629,6 +629,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsBackupRestored => 'Sauvegarde restaurée';
 
   @override
+  String get backupEncryptTitle =>
+      'Protéger la sauvegarde par une phrase secrète ?';
+
+  @override
+  String get backupEncryptBody =>
+      'La sauvegarde sera chiffrée. Vous aurez besoin de cette phrase pour la restaurer. Si vous l\'oubliez, la sauvegarde sera irrécupérable.';
+
+  @override
+  String get backupPassphraseLabel => 'Phrase secrète';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Confirmer la phrase secrète';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'Utilisez au moins $min caractères.';
+  }
+
+  @override
+  String get backupPassphraseMismatch =>
+      'Les phrases secrètes ne correspondent pas.';
+
+  @override
+  String get backupEncryptAction => 'Chiffrer et enregistrer';
+
+  @override
+  String get backupSaveUnencrypted => 'Enregistrer sans chiffrement';
+
+  @override
+  String get backupEnterPassphraseTitle => 'Sauvegarde chiffrée';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'Saisissez la phrase secrète choisie lors de la création de cette sauvegarde.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Phrase secrète incorrecte ou fichier modifié.';
+
+  @override
+  String get backupDecryptAction => 'Déverrouiller et restaurer';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'Sauvegarde invalide :$error';
   }

@@ -620,6 +620,46 @@ class AppLocalizationsGu extends AppLocalizations {
   String get settingsBackupRestored => 'બેકઅપ રીસ્ટોર થયું';
 
   @override
+  String get backupEncryptTitle => 'બેકઅપને પાસફ્રેઝથી સુરક્ષિત કરવો?';
+
+  @override
+  String get backupEncryptBody =>
+      'બેકઅપ એન્ક્રિપ્ટ થશે. તેને રિસ્ટોર કરવા માટે આ પાસફ્રેઝ જોઈશે. જો તમે ભૂલી જાઓ, તો બેકઅપ પાછો મેળવી શકાશે નહીં.';
+
+  @override
+  String get backupPassphraseLabel => 'પાસફ્રેઝ';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'પાસફ્રેઝની પુષ્ટિ કરો';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'ઓછામાં ઓછા $min અક્ષરો વાપરો.';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'પાસફ્રેઝ મેળ ખાતા નથી.';
+
+  @override
+  String get backupEncryptAction => 'એન્ક્રિપ્ટ કરીને સેવ કરો';
+
+  @override
+  String get backupSaveUnencrypted => 'એન્ક્રિપ્શન વિના સેવ કરો';
+
+  @override
+  String get backupEnterPassphraseTitle => 'એન્ક્રિપ્ટેડ બેકઅપ';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'આ બેકઅપ બનાવતી વખતે પસંદ કરેલો પાસફ્રેઝ દાખલ કરો.';
+
+  @override
+  String get backupWrongPassphrase => 'પાસફ્રેઝ ખોટો છે, અથવા ફાઇલ બદલાઈ છે.';
+
+  @override
+  String get backupDecryptAction => 'અનલૉક કરો અને રિસ્ટોર કરો';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'અમાન્ય બેકઅપ: $error';
   }

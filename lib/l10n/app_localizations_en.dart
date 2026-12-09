@@ -621,6 +621,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBackupRestored => 'Backup restored';
 
   @override
+  String get backupEncryptTitle => 'Protect backup with a passphrase?';
+
+  @override
+  String get backupEncryptBody =>
+      'The backup will be encrypted. You\'ll need this passphrase to restore it. If you forget it, the backup cannot be recovered.';
+
+  @override
+  String get backupPassphraseLabel => 'Passphrase';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Confirm passphrase';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'Passphrases don\'t match.';
+
+  @override
+  String get backupEncryptAction => 'Encrypt and save';
+
+  @override
+  String get backupSaveUnencrypted => 'Save without encryption';
+
+  @override
+  String get backupEnterPassphraseTitle => 'Encrypted backup';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'Enter the passphrase you chose when this backup was created.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Wrong passphrase, or the file was changed.';
+
+  @override
+  String get backupDecryptAction => 'Unlock and restore';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'Invalid backup: $error';
   }

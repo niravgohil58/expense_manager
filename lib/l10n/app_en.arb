@@ -205,6 +205,25 @@
   "settingsFilePickerUnavailable": "File picker unavailable.",
   "settingsCouldNotReadFile": "Could not read file",
   "settingsBackupRestored": "Backup restored",
+  "backupEncryptTitle": "Protect backup with a passphrase?",
+  "backupEncryptBody": "The backup will be encrypted. You'll need this passphrase to restore it. If you forget it, the backup cannot be recovered.",
+  "backupPassphraseLabel": "Passphrase",
+  "backupPassphraseConfirmLabel": "Confirm passphrase",
+  "backupPassphraseTooShort": "Use at least {min} characters.",
+  "@backupPassphraseTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPassphraseMismatch": "Passphrases don't match.",
+  "backupEncryptAction": "Encrypt and save",
+  "backupSaveUnencrypted": "Save without encryption",
+  "backupEnterPassphraseTitle": "Encrypted backup",
+  "backupEnterPassphraseBody": "Enter the passphrase you chose when this backup was created.",
+  "backupWrongPassphrase": "Wrong passphrase, or the file was changed.",
+  "backupDecryptAction": "Unlock and restore",
   "settingsInvalidBackup": "Invalid backup: {error}",
   "@settingsInvalidBackup": {
     "placeholders": {

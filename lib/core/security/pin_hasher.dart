@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
+import 'pbkdf2.dart';
 
 /// PBKDF2-HMAC-SHA256 iterations for newly stored PINs.
 ///
@@ -30,7 +29,7 @@ class PinHasher {
     List<int>? salt,
   }) {
     final saltBytes = salt ?? _randomSalt();
-    final derived = _pbkdf2(utf8.encode(pin), saltBytes, iterations);
+    final derived = pbkdf2Sha256(utf8.encode(pin), saltBytes, iterations);
     return [
       _scheme,
       '$iterations',
@@ -53,7 +52,7 @@ class PinHasher {
     } on FormatException {
       return false;
     }
-    final actual = _pbkdf2(utf8.encode(pin), salt, iterations);
+    final actual = pbkdf2Sha256(utf8.encode(pin), salt, iterations);
     return constantTimeEquals(actual, expected);
   }
 
@@ -77,20 +76,5 @@ class PinHasher {
   static List<int> _randomSalt() {
     final rng = Random.secure();
     return List<int>.generate(16, (_) => rng.nextInt(256));
-  }
-
-  /// RFC 8018 PBKDF2 with HMAC-SHA256 and a single 32-byte output block.
-  static List<int> _pbkdf2(List<int> password, List<int> salt, int iterations) {
-    final hmac = Hmac(sha256, password);
-    final block = Uint8List.fromList([...salt, 0, 0, 0, 1]);
-    var u = hmac.convert(block).bytes;
-    final result = List<int>.of(u);
-    for (var i = 1; i < iterations; i++) {
-      u = hmac.convert(u).bytes;
-      for (var j = 0; j < result.length; j++) {
-        result[j] ^= u[j];
-      }
-    }
-    return result;
   }
 }

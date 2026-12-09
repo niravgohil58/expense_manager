@@ -13,6 +13,7 @@ import '../../core/constants/design_constants.dart';
 import '../../core/constants/supported_currencies.dart';
 import '../../core/constants/text_styles.dart';
 import '../../core/database/database_helper.dart';
+import '../../data/backup/backup_crypto.dart';
 import '../../data/backup/backup_service.dart';
 import '../../data/export/csv_export_service.dart';
 import '../../l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ import '../providers/lock_provider.dart';
 import '../providers/purchase_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/udhar_provider.dart';
+import '../widgets/backup_passphrase_dialogs.dart';
 
 /// Hub for app preferences and backup / restore.
 class SettingsScreen extends StatelessWidget {
@@ -42,8 +44,16 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _export(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final choice = await showExportPassphraseDialog(context);
+    if (choice == null || !context.mounted) return;
+    final passphrase = switch (choice) {
+      ExportEncrypted(:final passphrase) => passphrase,
+      ExportPlain() => null,
+    };
     try {
-      final path = await context.read<BackupProvider>().exportToDocumentsFile();
+      final path = await context
+          .read<BackupProvider>()
+          .exportToDocumentsFile(passphrase: passphrase);
       if (!context.mounted) return;
       await showDialog<void>(
         context: context,
@@ -156,8 +166,30 @@ class SettingsScreen extends StatelessWidget {
       return;
     }
 
+    final encrypted = BackupCrypto.isEncrypted(jsonStr);
+    String? passphrase;
+    var wrongPassphrase = false;
     try {
-      await backupProvider.importFromJsonString(jsonStr);
+      while (true) {
+        if (!context.mounted) return;
+        if (encrypted) {
+          passphrase = await showEnterPassphraseDialog(
+            context,
+            wrong: wrongPassphrase,
+          );
+          if (passphrase == null) return;
+        }
+        try {
+          await backupProvider.importFromJsonString(
+            jsonStr,
+            passphrase: passphrase,
+          );
+          break;
+        } on BackupPassphraseException {
+          // Nothing was changed; ask again until it opens or the user cancels.
+          wrongPassphrase = true;
+        }
+      }
       if (!context.mounted) return;
       await _reloadAllData(context);
       if (!context.mounted) return;

@@ -1262,6 +1262,78 @@ abstract class AppLocalizations {
   /// **'Backup restored'**
   String get settingsBackupRestored;
 
+  /// No description provided for @backupEncryptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect backup with a passphrase?'**
+  String get backupEncryptTitle;
+
+  /// No description provided for @backupEncryptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup will be encrypted. You\'ll need this passphrase to restore it. If you forget it, the backup cannot be recovered.'**
+  String get backupEncryptBody;
+
+  /// No description provided for @backupPassphraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get backupPassphraseLabel;
+
+  /// No description provided for @backupPassphraseConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm passphrase'**
+  String get backupPassphraseConfirmLabel;
+
+  /// No description provided for @backupPassphraseTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String backupPassphraseTooShort(int min);
+
+  /// No description provided for @backupPassphraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrases don\'t match.'**
+  String get backupPassphraseMismatch;
+
+  /// No description provided for @backupEncryptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt and save'**
+  String get backupEncryptAction;
+
+  /// No description provided for @backupSaveUnencrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without encryption'**
+  String get backupSaveUnencrypted;
+
+  /// No description provided for @backupEnterPassphraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup'**
+  String get backupEnterPassphraseTitle;
+
+  /// No description provided for @backupEnterPassphraseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the passphrase you chose when this backup was created.'**
+  String get backupEnterPassphraseBody;
+
+  /// No description provided for @backupWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passphrase, or the file was changed.'**
+  String get backupWrongPassphrase;
+
+  /// No description provided for @backupDecryptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock and restore'**
+  String get backupDecryptAction;
+
   /// No description provided for @settingsInvalidBackup.
   ///
   /// In en, this message translates to:

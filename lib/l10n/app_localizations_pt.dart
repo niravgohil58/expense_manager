@@ -627,6 +627,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsBackupRestored => 'Backup restaurado';
 
   @override
+  String get backupEncryptTitle => 'Proteger o backup com uma frase secreta?';
+
+  @override
+  String get backupEncryptBody =>
+      'O backup será criptografado. Você precisará desta frase para restaurá-lo. Se a esquecer, o backup não poderá ser recuperado.';
+
+  @override
+  String get backupPassphraseLabel => 'Frase secreta';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Confirmar frase secreta';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'Use pelo menos $min caracteres.';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'As frases secretas não coincidem.';
+
+  @override
+  String get backupEncryptAction => 'Criptografar e salvar';
+
+  @override
+  String get backupSaveUnencrypted => 'Salvar sem criptografia';
+
+  @override
+  String get backupEnterPassphraseTitle => 'Backup criptografado';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'Digite a frase secreta escolhida ao criar este backup.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Frase secreta incorreta ou o arquivo foi alterado.';
+
+  @override
+  String get backupDecryptAction => 'Desbloquear e restaurar';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'Backup inválido:$error';
   }

@@ -628,6 +628,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsBackupRestored => 'Copia de seguridad restaurada';
 
   @override
+  String get backupEncryptTitle =>
+      '¿Proteger la copia con una frase de contraseña?';
+
+  @override
+  String get backupEncryptBody =>
+      'La copia se cifrará. Necesitará esta frase para restaurarla. Si la olvida, no se podrá recuperar la copia.';
+
+  @override
+  String get backupPassphraseLabel => 'Frase de contraseña';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Confirmar frase de contraseña';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'Use al menos $min caracteres.';
+  }
+
+  @override
+  String get backupPassphraseMismatch =>
+      'Las frases de contraseña no coinciden.';
+
+  @override
+  String get backupEncryptAction => 'Cifrar y guardar';
+
+  @override
+  String get backupSaveUnencrypted => 'Guardar sin cifrar';
+
+  @override
+  String get backupEnterPassphraseTitle => 'Copia de seguridad cifrada';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'Introduzca la frase que eligió al crear esta copia.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Frase incorrecta o el archivo fue modificado.';
+
+  @override
+  String get backupDecryptAction => 'Desbloquear y restaurar';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'Copia de seguridad no válida:$error';
   }

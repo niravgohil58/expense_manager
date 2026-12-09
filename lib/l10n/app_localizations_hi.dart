@@ -621,6 +621,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsBackupRestored => 'बैकअप रीस्टोर किया गया';
 
   @override
+  String get backupEncryptTitle => 'बैकअप को पासफ़्रेज़ से सुरक्षित करें?';
+
+  @override
+  String get backupEncryptBody =>
+      'बैकअप एन्क्रिप्ट किया जाएगा। इसे रिस्टोर करने के लिए आपको यह पासफ़्रेज़ चाहिए होगा। इसे भूल जाने पर बैकअप वापस नहीं पाया जा सकेगा।';
+
+  @override
+  String get backupPassphraseLabel => 'पासफ़्रेज़';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'पासफ़्रेज़ की पुष्टि करें';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'कम से कम $min अक्षर इस्तेमाल करें।';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'पासफ़्रेज़ मेल नहीं खाते।';
+
+  @override
+  String get backupEncryptAction => 'एन्क्रिप्ट करें और सेव करें';
+
+  @override
+  String get backupSaveUnencrypted => 'बिना एन्क्रिप्शन के सेव करें';
+
+  @override
+  String get backupEnterPassphraseTitle => 'एन्क्रिप्टेड बैकअप';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'यह बैकअप बनाते समय चुना गया पासफ़्रेज़ दर्ज करें।';
+
+  @override
+  String get backupWrongPassphrase => 'पासफ़्रेज़ गलत है, या फ़ाइल बदली गई है।';
+
+  @override
+  String get backupDecryptAction => 'अनलॉक करें और रिस्टोर करें';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'अमान्य बैकअप: $error';
   }

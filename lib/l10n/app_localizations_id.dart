@@ -624,6 +624,47 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsBackupRestored => 'Cadangan dipulihkan';
 
   @override
+  String get backupEncryptTitle => 'Lindungi cadangan dengan frasa sandi?';
+
+  @override
+  String get backupEncryptBody =>
+      'Cadangan akan dienkripsi. Anda memerlukan frasa sandi ini untuk memulihkannya. Jika lupa, cadangan tidak dapat dipulihkan.';
+
+  @override
+  String get backupPassphraseLabel => 'Frasa sandi';
+
+  @override
+  String get backupPassphraseConfirmLabel => 'Konfirmasi frasa sandi';
+
+  @override
+  String backupPassphraseTooShort(int min) {
+    return 'Gunakan minimal $min karakter.';
+  }
+
+  @override
+  String get backupPassphraseMismatch => 'Frasa sandi tidak cocok.';
+
+  @override
+  String get backupEncryptAction => 'Enkripsi dan simpan';
+
+  @override
+  String get backupSaveUnencrypted => 'Simpan tanpa enkripsi';
+
+  @override
+  String get backupEnterPassphraseTitle => 'Cadangan terenkripsi';
+
+  @override
+  String get backupEnterPassphraseBody =>
+      'Masukkan frasa sandi yang Anda pilih saat cadangan ini dibuat.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Frasa sandi salah, atau file telah diubah.';
+
+  @override
+  String get backupDecryptAction => 'Buka dan pulihkan';
+
+  @override
   String settingsInvalidBackup(String error) {
     return 'Cadangan tidak valid:$error';
   }

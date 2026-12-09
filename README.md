@@ -1,6 +1,6 @@
 # Expense Manager (Flutter)
 
-Offline-first expense and income tracker with accounts, transfers, informal IOUs (lending/borrowing), categories, budgets, recurring templates, receipt attachments, CSV export, and JSON backup/restore.
+Offline-first expense and income tracker with accounts, transfers, informal IOUs (lending/borrowing), categories, budgets, recurring templates, receipt attachments, CSV export, and JSON backup/restore with optional passphrase encryption.
 
 The Dart package name is **`expense_app`** (see `pubspec.yaml`); this repo folder may be named `expense_manager`.
 
@@ -32,7 +32,7 @@ After cloning, always run **`flutter pub get`** so `.dart_tool/` and plugin regi
 ## Security & privacy
 
 - **PIN**: Used for app lock; secrets stored via platform secure storage where supported.
-- **Database & backups**: Stored on device storage. Backups are **plain, unencrypted JSON** files containing all your financial records—store and share them like sensitive data.
+- **Database & backups**: Stored on device storage. Backups hold all your financial records. When exporting you can protect one with a passphrase (AES-256-GCM, key derived with PBKDF2-HMAC-SHA256); there is no recovery if the passphrase is forgotten. A backup saved without a passphrase—and the automatic one made before switching accounts—is **plain JSON**, so store and share it like sensitive data.
 - **Android release signing**
   1. Copy `android/key.properties.example` to `android/key.properties` (gitignored).
   2. Create an upload keystore with `keytool` (see comments in the example file).

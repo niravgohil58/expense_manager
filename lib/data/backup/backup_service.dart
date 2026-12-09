@@ -7,16 +7,11 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/database/database_helper.dart';
 import '../../core/money/money.dart';
+import 'backup_crypto.dart';
+import 'backup_exceptions.dart';
 import 'backup_schema.dart';
 
-/// Thrown when backup JSON is invalid or incompatible.
-class BackupFormatException implements Exception {
-  BackupFormatException(this.message);
-  final String message;
-
-  @override
-  String toString() => message;
-}
+export 'backup_exceptions.dart';
 
 /// Export/import full local DB as JSON (replace-all import).
 ///
@@ -77,13 +72,22 @@ class BackupService {
   ///
   /// Does not use sharing plugins (avoids JNI `libdartjni.so` issues on some
   /// Android builds). User can copy the path, upload via Files/Drive, etc.
-  Future<String> exportToDocumentsFile() async {
+  ///
+  /// With a [passphrase] the file is encrypted (AES-256-GCM) and named
+  /// `*.encrypted.json`; without one it is plain JSON.
+  Future<String> exportToDocumentsFile({String? passphrase}) async {
     final payload = await buildBackupPayload();
-    final jsonStr = encodePrettyJson(payload);
+    var jsonStr = encodePrettyJson(payload);
+    if (passphrase != null) {
+      jsonStr = await BackupCrypto.encrypt(jsonStr, passphrase);
+    }
     final docsDir = await getApplicationDocumentsDirectory();
-    final safeStamp =
-        DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
-    final fileName = 'expense_manager_backup_$safeStamp.json';
+    final safeStamp = DateTime.now().toIso8601String().replaceAll(
+      RegExp(r'[:.]'),
+      '-',
+    );
+    final suffix = passphrase != null ? '.encrypted' : '';
+    final fileName = 'expense_manager_backup_$safeStamp$suffix.json';
     final path = p.join(docsDir.path, fileName);
     await File(path).writeAsString(jsonStr);
     return path;
@@ -135,7 +139,8 @@ class BackupService {
   /// Clears all user tables and inserts rows from [payload]. Runs in one transaction.
   Future<void> importReplaceAll(Map<String, dynamic> payload) async {
     final db = await _dbHelper.database;
-    final legacyMoney = _schemaVersionFromJson(payload['schemaVersion']) <
+    final legacyMoney =
+        _schemaVersionFromJson(payload['schemaVersion']) <
         kBackupMinorUnitsSince;
 
     await db.transaction((txn) async {
@@ -170,12 +175,14 @@ class BackupService {
               'Row ${i + 1} in $table is missing: ${missing.join(', ')}',
             );
           }
-          for (final column in DatabaseHelper.moneyColumns[table] ?? const <String>[]) {
+          for (final column
+              in DatabaseHelper.moneyColumns[table] ?? const <String>[]) {
             map[column] = _moneyToMinor(map[column], legacyMoney, table, i + 1);
           }
           if (table == 'expenses') {
-            map['attachmentPath'] =
-                await _existingFileOrNull(map['attachmentPath']);
+            map['attachmentPath'] = await _existingFileOrNull(
+              map['attachmentPath'],
+            );
           }
           await txn.insert(table, map);
         }
@@ -236,7 +243,17 @@ class BackupService {
   }
 
   /// Convenience: validate JSON string then import.
-  Future<void> importFromJsonString(String jsonString) async {
+  ///
+  /// An encrypted backup needs its [passphrase]; check
+  /// [BackupCrypto.isEncrypted] first to know whether to ask for one.
+  Future<void> importFromJsonString(
+    String jsonString, {
+    String? passphrase,
+  }) async {
+    if (BackupCrypto.isEncrypted(jsonString)) {
+      if (passphrase == null) throw BackupPassphraseException(missing: true);
+      jsonString = await BackupCrypto.decrypt(jsonString, passphrase);
+    }
     final payload = parseAndValidate(jsonString);
     await importReplaceAll(payload);
   }
