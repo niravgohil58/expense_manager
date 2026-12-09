@@ -2,7 +2,7 @@
 
 **Last Updated: December 9, 2026**
 
-This page explains how to delete your account in **Expense Budget Tracker** (Android package `com.expenseincome.app`), developed by **Nirav Gohil**.
+This page explains how to delete your account in **Expense Budget Tracker** (Android package `com.expenseincome.app`), developed by **Hiren Gohil**.
 
 ---
 

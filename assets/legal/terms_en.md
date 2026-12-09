@@ -2,7 +2,7 @@
 
 **Last Updated: December 9, 2026**
 
-These Terms and Conditions ("Terms") apply to the **Expense Budget Tracker** mobile app (Android package `com.expenseincome.app`, "the app"), developed and published by **Nirav Gohil** ("we", "our", "us"). By downloading, installing or using the app, you agree to these Terms. If you do not agree, please do not use the app.
+These Terms and Conditions ("Terms") apply to the **Expense Budget Tracker** mobile app (Android package `com.expenseincome.app`, "the app"), developed and published by **Hiren Gohil** ("we", "our", "us"). By downloading, installing or using the app, you agree to these Terms. If you do not agree, please do not use the app.
 
 ---
 
@@ -87,7 +87,7 @@ These Terms are governed by the laws of India. This does not take away any prote
 
 ## 11. Contact Us
 
-**Nirav Gohil** (developer of Expense Budget Tracker)
+**Hiren Gohil** (developer of Expense Budget Tracker)
 
 - Email: **higohil58@gmail.com**
 - Phone: **+91 90993 29024**

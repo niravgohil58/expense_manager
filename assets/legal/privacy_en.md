@@ -2,7 +2,7 @@
 
 **Last Updated: December 9, 2026**
 
-This Privacy Policy explains how **Expense Budget Tracker** (Android package `com.expenseincome.app`, "the app") collects, uses, shares and deletes information. The app is developed and published by **Nirav Gohil** ("we", "our", "us"), an individual developer based in India.
+This Privacy Policy explains how **Expense Budget Tracker** (Android package `com.expenseincome.app`, "the app") collects, uses, shares and deletes information. The app is developed and published by **Hiren Gohil** ("we", "our", "us"), an individual developer based in India.
 
 By using the app you agree to this policy. If you do not agree, please do not use the app.
 
@@ -144,7 +144,7 @@ We may update this policy. The new version will be posted at this address with a
 
 ## 12. Contact Us
 
-**Nirav Gohil** (developer of Expense Budget Tracker)
+**Hiren Gohil** (developer of Expense Budget Tracker)
 
 - Email: **higohil58@gmail.com**
 - Phone: **+91 90993 29024**
