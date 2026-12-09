@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/database/database_helper.dart';
+import '../../core/money/money.dart';
 import '../models/category_model.dart';
 import '../models/expense_model.dart';
 import '../models/transfer_model.dart';
@@ -143,7 +144,7 @@ class ExpenseRepository {
     if (q != null && q.isNotEmpty) {
       final pattern = '%$q%';
       buffer.write(
-        ' AND (IFNULL(e.note, "") LIKE ? OR IFNULL(c.name, "") LIKE ? OR CAST(e.amount AS TEXT) LIKE ?)',
+        ' AND (IFNULL(e.note, "") LIKE ? OR IFNULL(c.name, "") LIKE ? OR printf(\'%.2f\', e.amount / 100.0) LIKE ?)',
       );
       args.add(pattern);
       args.add(pattern);
@@ -244,7 +245,7 @@ class ExpenseRepository {
       final m = row['m'];
       final total = row['total'];
       if (m is int && total is num) {
-        map[m] = total.toDouble();
+        map[m] = fromMinor(total);
       }
     }
     return map;
@@ -253,11 +254,7 @@ class ExpenseRepository {
   /// Get total expenses for a date range
   Future<double> getTotalExpenses(DateTime start, DateTime end) async {
     final expenses = await getExpensesByDateRange(start, end);
-    double total = 0.0;
-    for (final expense in expenses) {
-      total += expense.amount;
-    }
-    return total;
+    return sumMoney(expenses.map((e) => e.amount));
   }
 
   /// Get expenses grouped by category for a date range
@@ -266,15 +263,16 @@ class ExpenseRepository {
     DateTime end,
   ) async {
     final expenses = await getExpensesByDateRange(start, end);
-    final Map<Category, double> result = {};
-    
+    // Summed in minor units; Category equality is by id.
+    final minorTotals = <Category, int>{};
     for (final expense in expenses) {
-      // Use map key equality based on id (since Category overrides ==)
-      final existingTotal = result[expense.category] ?? 0.0;
-      result[expense.category] = existingTotal + expense.amount;
+      minorTotals.update(
+        expense.category,
+        (total) => total + toMinor(expense.amount),
+        ifAbsent: () => toMinor(expense.amount),
+      );
     }
-    
-    return result;
+    return minorTotals.map((c, total) => MapEntry(c, fromMinor(total)));
   }
 
   /// Reads the stored row for [id] inside [txn]; the in-memory list may be stale.
@@ -299,7 +297,7 @@ class ExpenseRepository {
       await _accountRepository.applyBalanceDeltaTxn(
         txn,
         stored['accountId'] as String,
-        (stored['amount'] as num).toDouble(),
+        fromMinor(stored['amount'] as num),
       );
       await _accountRepository.applyBalanceDeltaTxn(txn, updated.accountId, -updated.amount);
       await txn.update(
@@ -324,7 +322,7 @@ class ExpenseRepository {
       await _accountRepository.applyBalanceDeltaTxn(
         txn,
         stored['accountId'] as String,
-        (stored['amount'] as num).toDouble(),
+        fromMinor(stored['amount'] as num),
       );
     });
     await _deleteReceiptIfExists(attachment);

@@ -1,3 +1,5 @@
+import '../../core/money/money.dart';
+
 /// Enum for udhar types
 enum UdharType {
   dena, // Money you gave (receivable)
@@ -83,7 +85,8 @@ class Udhar {
   });
 
   /// Get pending amount (amount - paidAmount)
-  double get pendingAmount => amount - paidAmount;
+  double get pendingAmount =>
+      fromMinor(toMinor(amount) - toMinor(paidAmount));
 
   /// Check if udhar is fully settled
   bool get isSettled => pendingAmount <= 0;
@@ -94,8 +97,8 @@ class Udhar {
       id: map['id'] as String,
       personName: map['personName'] as String,
       type: UdharType.fromString(map['type'] as String),
-      amount: (map['amount'] as num).toDouble(),
-      paidAmount: (map['paidAmount'] as num).toDouble(),
+      amount: fromMinor(map['amount'] as num),
+      paidAmount: fromMinor(map['paidAmount'] as num),
       accountId: map['accountId'] as String,
       status: UdharStatus.fromString(map['status'] as String),
       date: DateTime.parse(map['date'] as String),
@@ -111,8 +114,8 @@ class Udhar {
       'id': id,
       'personName': personName,
       'type': type.name,
-      'amount': amount,
-      'paidAmount': paidAmount,
+      'amount': toMinor(amount),
+      'paidAmount': toMinor(paidAmount),
       'accountId': accountId,
       'status': status.name,
       'date': date.toIso8601String(),

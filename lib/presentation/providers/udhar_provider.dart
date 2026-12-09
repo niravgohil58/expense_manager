@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../core/errors/app_exceptions.dart';
+import '../../core/money/money.dart';
 import '../../data/models/udhar_model.dart';
 import '../../data/models/udhar_settlement_model.dart';
 import '../../data/repositories/udhar_repository.dart';
@@ -40,20 +41,12 @@ class UdharProvider extends ChangeNotifier {
 
   /// Total pending amount for 'dena' (Aapko Milna Hai)
   double get totalPendingDena {
-    double total = 0.0;
-    for (final udhar in udharDena) {
-      total += udhar.pendingAmount;
-    }
-    return total;
+    return sumMoney(udharDena.map((u) => u.pendingAmount));
   }
 
   /// Total pending amount for 'lena' (Aapko Dena Hai)
   double get totalPendingLena {
-    double total = 0.0;
-    for (final udhar in udharLena) {
-      total += udhar.pendingAmount;
-    }
-    return total;
+    return sumMoney(udharLena.map((u) => u.pendingAmount));
   }
 
   /// Get settlements for an udhar

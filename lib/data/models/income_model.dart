@@ -1,3 +1,5 @@
+import '../../core/money/money.dart';
+
 /// Income model representing a source of income
 class Income {
   final String id;
@@ -22,7 +24,7 @@ class Income {
   factory Income.fromMap(Map<String, dynamic> map) {
     return Income(
       id: map['id'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: fromMinor(map['amount'] as num),
       category: map['category'] as String,
       accountId: map['accountId'] as String,
       date: DateTime.parse(map['date'] as String),
@@ -35,7 +37,7 @@ class Income {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'amount': amount,
+      'amount': toMinor(amount),
       'category': category,
       'accountId': accountId,
       'date': date.toIso8601String(),

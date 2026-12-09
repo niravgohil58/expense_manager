@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/errors/app_exceptions.dart';
+import '../../core/money/money.dart';
 import '../../data/models/account_model.dart';
 import '../../data/repositories/account_repository.dart';
 
@@ -39,11 +40,7 @@ class AccountProvider extends ChangeNotifier {
 
   /// Get total balance across all accounts
   double get totalBalance {
-    double total = 0.0;
-    for (final account in _accounts) {
-      total += account.balance;
-    }
-    return total;
+    return sumMoney(_accounts.map((a) => a.balance));
   }
 
   /// Load all accounts from database.

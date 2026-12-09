@@ -1,4 +1,5 @@
 import '../../core/database/database_helper.dart';
+import '../../core/money/money.dart';
 
 class BudgetRepository {
   BudgetRepository({DatabaseHelper? dbHelper})
@@ -17,8 +18,8 @@ class BudgetRepository {
     final out = <String, double>{};
     for (final m in maps) {
       final id = m['categoryId'] as String;
-      final lim = (m['limitAmount'] as num).toDouble();
-      if (lim > 0) out[id] = lim;
+      final lim = fromMinor(m['limitAmount'] as num);
+      if (toMinor(lim) > 0) out[id] = lim;
     }
     return out;
   }
@@ -31,7 +32,7 @@ class BudgetRepository {
     required double limitAmount,
   }) async {
     final db = await _db.database;
-    if (limitAmount <= 0) {
+    if (toMinor(limitAmount) <= 0) {
       await db.delete(
         _table,
         where: 'categoryId = ? AND year = ? AND month = ?',
@@ -45,7 +46,7 @@ class BudgetRepository {
       VALUES (?, ?, ?, ?)
       ON CONFLICT(categoryId, year, month) DO UPDATE SET limitAmount = excluded.limitAmount
       ''',
-      [categoryId, year, month, limitAmount],
+      [categoryId, year, month, toMinor(limitAmount)],
     );
   }
 
@@ -59,7 +60,7 @@ class BudgetRepository {
       for (final entry in limits.entries) {
         final categoryId = entry.key;
         final limitAmount = entry.value;
-        if (limitAmount <= 0) {
+        if (toMinor(limitAmount) <= 0) {
           await txn.delete(
             _table,
             where: 'categoryId = ? AND year = ? AND month = ?',
@@ -72,7 +73,7 @@ class BudgetRepository {
             VALUES (?, ?, ?, ?)
             ON CONFLICT(categoryId, year, month) DO UPDATE SET limitAmount = excluded.limitAmount
             ''',
-            [categoryId, year, month, limitAmount],
+            [categoryId, year, month, toMinor(limitAmount)],
           );
         }
       }

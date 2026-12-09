@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/database/database_helper.dart';
+import '../../core/money/money.dart';
 import 'backup_schema.dart';
 
 /// Thrown when backup JSON is invalid or incompatible.
@@ -134,6 +135,8 @@ class BackupService {
   /// Clears all user tables and inserts rows from [payload]. Runs in one transaction.
   Future<void> importReplaceAll(Map<String, dynamic> payload) async {
     final db = await _dbHelper.database;
+    final legacyMoney = _schemaVersionFromJson(payload['schemaVersion']) <
+        kBackupMinorUnitsSince;
 
     await db.transaction((txn) async {
       final schema = <String, _TableSchema>{};
@@ -167,6 +170,9 @@ class BackupService {
               'Row ${i + 1} in $table is missing: ${missing.join(', ')}',
             );
           }
+          for (final column in DatabaseHelper.moneyColumns[table] ?? const <String>[]) {
+            map[column] = _moneyToMinor(map[column], legacyMoney, table, i + 1);
+          }
           if (table == 'expenses') {
             map['attachmentPath'] =
                 await _existingFileOrNull(map['attachmentPath']);
@@ -178,6 +184,28 @@ class BackupService {
       // Old backups may still store category names on expenses.
       await DatabaseHelper.normalizeLegacyExpenseCategories(txn);
     });
+  }
+
+  /// Converts one backup amount to integer minor units.
+  ///
+  /// Old backups hold decimals and are scaled; current ones must already be
+  /// whole numbers, otherwise the file is corrupt (or from a mismatched app).
+  static int _moneyToMinor(
+    Object? value,
+    bool legacyDecimal,
+    String table,
+    int rowNumber,
+  ) {
+    if (value is! num || !value.isFinite) {
+      throw BackupFormatException('Row $rowNumber in $table has a bad amount.');
+    }
+    if (legacyDecimal) return toMinor(value.toDouble());
+    if (value != value.round()) {
+      throw BackupFormatException(
+        'Row $rowNumber in $table has a non-integer amount.',
+      );
+    }
+    return value.round();
   }
 
   /// Column names of [table], plus NOT NULL columns without a default.

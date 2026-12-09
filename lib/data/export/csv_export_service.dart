@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/database/database_helper.dart';
+import '../../core/money/money.dart';
 
 /// Escapes CSV cells with commas, quotes, and prevents formula injection (CWE-1236).
 String csvEscape(String value) {
@@ -27,8 +28,18 @@ class CsvExportService {
 
   final DatabaseHelper _db;
 
+  /// Money columns are stored as minor units; the CSV shows readable decimals.
+  static String _cell(String table, String column, Object? value) {
+    if (value == null) return '';
+    final isMoney =
+        DatabaseHelper.moneyColumns[table]?.contains(column) ?? false;
+    if (isMoney && value is num) return fromMinor(value).toStringAsFixed(2);
+    return '$value';
+  }
+
   Future<String> _writeCsv({
     required String filePrefix,
+    required String table,
     required List<String> headers,
     required List<Map<String, dynamic>> rows,
   }) async {
@@ -39,7 +50,9 @@ class CsvExportService {
     final sb = StringBuffer();
     sb.writeln(headers.map(csvEscape).join(','));
     for (final row in rows) {
-      sb.writeln(headers.map((h) => csvEscape('${row[h] ?? ''}')).join(','));
+      sb.writeln(
+        headers.map((h) => csvEscape(_cell(table, h, row[h]))).join(','),
+      );
     }
     await File(path).writeAsString(sb.toString());
     return path;
@@ -54,12 +67,14 @@ class CsvExportService {
 
     final accountsPath = await _writeCsv(
       filePrefix: 'expense_manager_accounts',
+      table: 'accounts',
       headers: ['id', 'name', 'type', 'balance', 'createdAt', 'updatedAt'],
       rows: accounts,
     );
 
     final expensesPath = await _writeCsv(
       filePrefix: 'expense_manager_expenses',
+      table: 'expenses',
       headers: [
         'id',
         'amount',
@@ -74,6 +89,7 @@ class CsvExportService {
 
     final incomesPath = await _writeCsv(
       filePrefix: 'expense_manager_incomes',
+      table: 'incomes',
       headers: [
         'id',
         'amount',

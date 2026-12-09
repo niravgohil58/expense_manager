@@ -1,3 +1,5 @@
+import '../../core/money/money.dart';
+
 /// Enum for account types
 enum AccountType {
   cash,
@@ -44,7 +46,7 @@ class Account {
       id: map['id'] as String,
       name: map['name'] as String,
       type: AccountType.fromString(map['type'] as String),
-      balance: (map['balance'] as num).toDouble(),
+      balance: fromMinor(map['balance'] as num),
       createdAt: DateTime.parse(map['createdAt'] as String),
       updatedAt: DateTime.parse(map['updatedAt'] as String),
     );
@@ -56,7 +58,7 @@ class Account {
       'id': id,
       'name': name,
       'type': type.name,
-      'balance': balance,
+      'balance': toMinor(balance),
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };

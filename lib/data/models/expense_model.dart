@@ -1,3 +1,4 @@
+import '../../core/money/money.dart';
 import 'category_model.dart';
 
 
@@ -29,7 +30,7 @@ class Expense {
   factory Expense.fromMap(Map<String, dynamic> map) {
     return Expense(
       id: map['id'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: fromMinor(map['amount'] as num),
       category: Category(
         id: map['categoryId'] as String? ?? 'unknown',
         name: map['categoryName'] as String? ?? 'Unknown',
@@ -51,7 +52,7 @@ class Expense {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'amount': amount,
+      'amount': toMinor(amount),
       'category': category.id, // Store category ID
       'accountId': accountId,
       'date': date.toIso8601String(),

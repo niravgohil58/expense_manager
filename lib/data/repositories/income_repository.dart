@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/database/database_helper.dart';
+import '../../core/money/money.dart';
 import '../models/income_model.dart';
 import '../query/date_bounds.dart';
 import '../query/income_filters.dart';
@@ -72,7 +73,7 @@ class IncomeRepository {
     if (q != null && q.isNotEmpty) {
       final pattern = '%$q%';
       buffer.write(
-        ' AND (IFNULL(note, "") LIKE ? OR IFNULL(category, "") LIKE ? OR CAST(amount AS TEXT) LIKE ?)',
+        ' AND (IFNULL(note, "") LIKE ? OR IFNULL(category, "") LIKE ? OR printf(\'%.2f\', amount / 100.0) LIKE ?)',
       );
       args.add(pattern);
       args.add(pattern);
@@ -116,7 +117,7 @@ class IncomeRepository {
       final m = row['m'];
       final total = row['total'];
       if (m is int && total is num) {
-        map[m] = total.toDouble();
+        map[m] = fromMinor(total);
       }
     }
     return map;

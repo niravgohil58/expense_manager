@@ -1,3 +1,5 @@
+import '../../core/money/money.dart';
+
 /// Transfer model representing money movement between accounts
 class Transfer {
   final String id;
@@ -24,7 +26,7 @@ class Transfer {
       id: map['id'] as String,
       fromAccountId: map['fromAccountId'] as String,
       toAccountId: map['toAccountId'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: fromMinor(map['amount'] as num),
       date: DateTime.parse(map['date'] as String),
       note: map['note'] as String?,
       createdAt: DateTime.parse(map['createdAt'] as String),
@@ -37,7 +39,7 @@ class Transfer {
       'id': id,
       'fromAccountId': fromAccountId,
       'toAccountId': toAccountId,
-      'amount': amount,
+      'amount': toMinor(amount),
       'date': date.toIso8601String(),
       'note': note,
       'createdAt': createdAt.toIso8601String(),

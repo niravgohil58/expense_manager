@@ -9,6 +9,7 @@ import '../../core/constants/design_constants.dart';
 import '../../core/constants/text_styles.dart';
 import '../../core/formatting/app_currency.dart';
 import '../../core/localization/l10n_helpers.dart';
+import '../../core/money/money.dart';
 import '../../data/models/category_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
@@ -215,15 +216,9 @@ class _ReportScreenState extends State<ReportScreen> {
                   // Year totals (income vs expense)
                   Builder(
                     builder: (context) {
-                      final yearExpense = _monthlyExpenseData.fold<double>(
-                        0,
-                        (a, b) => a + b,
-                      );
-                      final yearIncome = _monthlyIncomeData.fold<double>(
-                        0,
-                        (a, b) => a + b,
-                      );
-                      final yearNet = yearIncome - yearExpense;
+                      final yearExpense = sumMoney(_monthlyExpenseData);
+                      final yearIncome = sumMoney(_monthlyIncomeData);
+                      final yearNet = roundMoney(yearIncome - yearExpense);
                       return Container(
                         width: double.infinity,
                         padding: DesignConstants.paddingMd,

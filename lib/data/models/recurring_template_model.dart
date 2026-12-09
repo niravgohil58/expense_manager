@@ -1,3 +1,5 @@
+import '../../core/money/money.dart';
+
 /// Template for posting recurring expense/income manually ("Post now").
 class RecurringTemplate {
   const RecurringTemplate({
@@ -26,7 +28,7 @@ class RecurringTemplate {
     return RecurringTemplate(
       id: map['id'] as String,
       kindExpense: (map['kind'] as String) == 'expense',
-      amount: (map['amount'] as num).toDouble(),
+      amount: fromMinor(map['amount'] as num),
       categoryRef: map['categoryRef'] as String,
       accountId: map['accountId'] as String,
       note: map['note'] as String?,
@@ -39,7 +41,7 @@ class RecurringTemplate {
     return {
       'id': id,
       'kind': kindExpense ? 'expense' : 'income',
-      'amount': amount,
+      'amount': toMinor(amount),
       'categoryRef': categoryRef,
       'accountId': accountId,
       'note': note,

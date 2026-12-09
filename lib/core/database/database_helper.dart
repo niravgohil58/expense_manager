@@ -5,6 +5,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../data/query/date_bounds.dart';
+import '../money/money.dart';
 
 /// Database helper for SQLite operations
 /// Manages all database tables: accounts, expenses, transfers, udhar
@@ -81,12 +82,19 @@ class DatabaseHelper {
   Future<Database> _initDB(String path) async {
     return openDatabase(
       path,
-      version: 6,
+      version: 7,
       onConfigure: (db) async {
-        await db.execute('PRAGMA foreign_keys = ON');
+        // Rebuilding tables (v7) must not trip over foreign keys that point at
+        // a table mid-swap, and PRAGMA foreign_keys is a no-op inside the
+        // upgrade transaction. So enforcement stays off while upgrading and
+        // [onOpen] switches it on once the upgrade has committed.
+        final version = await db.getVersion();
+        final upgrading = version > 0 && version < 7;
+        await db.execute('PRAGMA foreign_keys = ${upgrading ? 'OFF' : 'ON'}');
       },
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
+      onOpen: (db) => db.execute('PRAGMA foreign_keys = ON'),
     );
   }
 
@@ -218,6 +226,170 @@ class DatabaseHelper {
       await normalizeLegacyExpenseCategories(db);
       await _createIndexes(db);
     }
+
+    if (oldVersion < 7) {
+      await _convertMoneyToMinorUnits(db);
+      // Dropping the old tables dropped their indexes.
+      await _createIndexes(db);
+    }
+  }
+
+  /// Money columns per table: INTEGER minor units since schema v7.
+  static const Map<String, List<String>> moneyColumns = {
+    'accounts': ['balance'],
+    'expenses': ['amount'],
+    'incomes': ['amount'],
+    'transfers': ['amount'],
+    'udhar': ['amount', 'paidAmount'],
+    'udhar_settlements': ['amount'],
+    'category_budgets': ['limitAmount'],
+    'recurring_templates': ['amount'],
+  };
+
+  /// Current table definitions. Each takes an optional name override so the
+  /// v7 migration can build `<table>_new` from the same SQL.
+  static final Map<String, String Function(String?)> _currentTables = {
+    'accounts': (n) =>
+        """
+      CREATE TABLE ${n ?? 'accounts'} (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL,
+        balance INTEGER NOT NULL DEFAULT 0,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      )""",
+    'categories': (n) =>
+        """
+      CREATE TABLE ${n ?? 'categories'} (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        iconCode INTEGER NOT NULL,
+        colorValue INTEGER NOT NULL,
+        isEnabled INTEGER NOT NULL DEFAULT 1,
+        isSystem INTEGER NOT NULL DEFAULT 0,
+        createdAt TEXT NOT NULL
+      )""",
+    'expenses': (n) =>
+        """
+      CREATE TABLE ${n ?? 'expenses'} (
+        id TEXT PRIMARY KEY,
+        amount INTEGER NOT NULL,
+        category TEXT NOT NULL, -- category id
+        accountId TEXT NOT NULL,
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL,
+        attachmentPath TEXT,
+        FOREIGN KEY (accountId) REFERENCES accounts (id),
+        FOREIGN KEY (category) REFERENCES categories (id)
+      )""",
+    'transfers': (n) =>
+        """
+      CREATE TABLE ${n ?? 'transfers'} (
+        id TEXT PRIMARY KEY,
+        fromAccountId TEXT NOT NULL,
+        toAccountId TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY (fromAccountId) REFERENCES accounts (id),
+        FOREIGN KEY (toAccountId) REFERENCES accounts (id)
+      )""",
+    'udhar': (n) =>
+        """
+      CREATE TABLE ${n ?? 'udhar'} (
+        id TEXT PRIMARY KEY,
+        personName TEXT NOT NULL,
+        type TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        paidAmount INTEGER NOT NULL DEFAULT 0,
+        accountId TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL,
+        FOREIGN KEY (accountId) REFERENCES accounts (id)
+      )""",
+    'udhar_settlements': (n) =>
+        """
+      CREATE TABLE ${n ?? 'udhar_settlements'} (
+        id TEXT PRIMARY KEY,
+        udharId TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        accountId TEXT NOT NULL,
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY (udharId) REFERENCES udhar (id),
+        FOREIGN KEY (accountId) REFERENCES accounts (id)
+      )""",
+    'incomes': (n) =>
+        """
+      CREATE TABLE ${n ?? 'incomes'} (
+        id TEXT PRIMARY KEY,
+        amount INTEGER NOT NULL,
+        category TEXT NOT NULL,
+        accountId TEXT NOT NULL,
+        date TEXT NOT NULL,
+        note TEXT,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY (accountId) REFERENCES accounts (id)
+      )""",
+    'category_budgets': (n) =>
+        """
+      CREATE TABLE ${n ?? 'category_budgets'} (
+        categoryId TEXT NOT NULL,
+        year INTEGER NOT NULL,
+        month INTEGER NOT NULL,
+        limitAmount INTEGER NOT NULL,
+        PRIMARY KEY (categoryId, year, month),
+        FOREIGN KEY (categoryId) REFERENCES categories (id)
+      )""",
+    'recurring_templates': (n) =>
+        """
+      CREATE TABLE ${n ?? 'recurring_templates'} (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        categoryRef TEXT NOT NULL,
+        accountId TEXT NOT NULL,
+        note TEXT,
+        frequency TEXT NOT NULL,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY (accountId) REFERENCES accounts (id)
+      )""",
+  };
+
+  /// v7: rewrites every money column from decimal REAL to INTEGER minor units.
+  ///
+  /// SQLite cannot change a column type in place, so each table is rebuilt
+  /// (create new, copy with conversion, drop old, rename). Foreign keys are
+  /// off during the upgrade (see [_initDB]).
+  static Future<void> _convertMoneyToMinorUnits(DatabaseExecutor db) async {
+    for (final entry in moneyColumns.entries) {
+      final table = entry.key;
+      final money = entry.value.toSet();
+      final columns = [
+        for (final c in await db.rawQuery('PRAGMA table_info($table)'))
+          c['name'] as String,
+      ];
+      final select = columns
+          .map(
+            (c) => money.contains(c) ? 'CAST(ROUND($c * 100) AS INTEGER)' : c,
+          )
+          .join(', ');
+      final temp = '${table}_new';
+      await db.execute('DROP TABLE IF EXISTS $temp');
+      await db.execute(_currentTables[table]!(temp));
+      await db.execute(
+        'INSERT INTO $temp (${columns.join(', ')}) SELECT $select FROM $table',
+      );
+      await db.execute('DROP TABLE $table');
+      await db.execute('ALTER TABLE $temp RENAME TO $table');
+    }
   }
 
   static const List<String> _indexStatements = [
@@ -260,32 +432,11 @@ class DatabaseHelper {
   }
 
   Future<void> _createDB(Database db, int version) async {
-    // Accounts table
-    await db.execute('''
-      CREATE TABLE accounts (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        type TEXT NOT NULL,
-        balance REAL NOT NULL DEFAULT 0,
-        createdAt TEXT NOT NULL,
-        updatedAt TEXT NOT NULL
-      )
-    ''');
+    for (final ddl in _currentTables.values) {
+      await db.execute(ddl(null));
+    }
 
-    // Categories table
-    await db.execute('''
-      CREATE TABLE categories (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        iconCode INTEGER NOT NULL,
-        colorValue INTEGER NOT NULL,
-        isEnabled INTEGER NOT NULL DEFAULT 1,
-        isSystem INTEGER NOT NULL DEFAULT 0,
-        createdAt TEXT NOT NULL
-      )
-    ''');
-
-    // Insert default categories
+    // Default categories
     final now = DateTime.now().toIso8601String();
     final defaultCategories = [
       {
@@ -329,109 +480,6 @@ class DatabaseHelper {
       await db.insert('categories', {...cat, 'isEnabled': 1, 'createdAt': now});
     }
 
-    // Expenses table
-    await db.execute('''
-      CREATE TABLE expenses (
-        id TEXT PRIMARY KEY,
-        amount REAL NOT NULL,
-        category TEXT NOT NULL, -- This will now store categoryId
-        accountId TEXT NOT NULL,
-        date TEXT NOT NULL,
-        note TEXT,
-        createdAt TEXT NOT NULL,
-        attachmentPath TEXT,
-        FOREIGN KEY (accountId) REFERENCES accounts (id),
-        FOREIGN KEY (category) REFERENCES categories (id)
-      )
-    ''');
-
-    // Transfers table
-    await db.execute('''
-      CREATE TABLE transfers (
-        id TEXT PRIMARY KEY,
-        fromAccountId TEXT NOT NULL,
-        toAccountId TEXT NOT NULL,
-        amount REAL NOT NULL,
-        date TEXT NOT NULL,
-        note TEXT,
-        createdAt TEXT NOT NULL,
-        FOREIGN KEY (fromAccountId) REFERENCES accounts (id),
-        FOREIGN KEY (toAccountId) REFERENCES accounts (id)
-      )
-    ''');
-
-    // Udhar table
-    await db.execute('''
-      CREATE TABLE udhar (
-        id TEXT PRIMARY KEY,
-        personName TEXT NOT NULL,
-        type TEXT NOT NULL,
-        amount REAL NOT NULL,
-        paidAmount REAL NOT NULL DEFAULT 0,
-        accountId TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'pending',
-        date TEXT NOT NULL,
-        note TEXT,
-        createdAt TEXT NOT NULL,
-        updatedAt TEXT NOT NULL,
-        FOREIGN KEY (accountId) REFERENCES accounts (id)
-      )
-    ''');
-
-    // Udhar Settlements table
-    await db.execute('''
-      CREATE TABLE udhar_settlements (
-        id TEXT PRIMARY KEY,
-        udharId TEXT NOT NULL,
-        amount REAL NOT NULL,
-        accountId TEXT NOT NULL,
-        date TEXT NOT NULL,
-        note TEXT,
-        createdAt TEXT NOT NULL,
-        FOREIGN KEY (udharId) REFERENCES udhar (id),
-        FOREIGN KEY (accountId) REFERENCES accounts (id)
-      )
-    ''');
-
-    // Incomes table
-    await db.execute('''
-      CREATE TABLE incomes (
-        id TEXT PRIMARY KEY,
-        amount REAL NOT NULL,
-        category TEXT NOT NULL,
-        accountId TEXT NOT NULL,
-        date TEXT NOT NULL,
-        note TEXT,
-        createdAt TEXT NOT NULL,
-        FOREIGN KEY (accountId) REFERENCES accounts (id)
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE category_budgets (
-        categoryId TEXT NOT NULL,
-        year INTEGER NOT NULL,
-        month INTEGER NOT NULL,
-        limitAmount REAL NOT NULL,
-        PRIMARY KEY (categoryId, year, month),
-        FOREIGN KEY (categoryId) REFERENCES categories (id)
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE recurring_templates (
-        id TEXT PRIMARY KEY,
-        kind TEXT NOT NULL,
-        amount REAL NOT NULL,
-        categoryRef TEXT NOT NULL,
-        accountId TEXT NOT NULL,
-        note TEXT,
-        frequency TEXT NOT NULL,
-        createdAt TEXT NOT NULL,
-        FOREIGN KEY (accountId) REFERENCES accounts (id)
-      )
-    ''');
-
     await _createIndexes(db);
 
     // Insert default accounts
@@ -439,7 +487,7 @@ class DatabaseHelper {
       'id': 'cash',
       'name': 'Cash',
       'type': 'cash',
-      'balance': 0.0,
+      'balance': 0,
       'createdAt': now,
       'updatedAt': now,
     });
@@ -486,7 +534,10 @@ class DatabaseHelper {
     final db = await database;
     await db.update(
       'accounts',
-      {'balance': newBalance, 'updatedAt': DateTime.now().toIso8601String()},
+      {
+        'balance': toMinor(newBalance),
+        'updatedAt': DateTime.now().toIso8601String(),
+      },
       where: 'id = ?',
       whereArgs: [accountId],
     );

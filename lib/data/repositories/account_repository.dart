@@ -13,7 +13,6 @@ class AccountRepository {
       : _dbHelper = dbHelper ?? DatabaseHelper.instance;
 
   static const String _tableName = 'accounts';
-  static const double _epsilon = 1e-9;
 
   /// Applies [delta] to [accountId] balance inside an open [transaction].
   /// Negative balances are rejected unless [allowNegative] is true.
@@ -33,11 +32,14 @@ class AccountRepository {
     if (rows.isEmpty) {
       throw StateError('Account not found: $accountId');
     }
-    final balance = (rows.first['balance'] as num).toDouble();
-    final newBalance = roundMoney(balance + delta);
-    if (!allowNegative && newBalance < -_epsilon) {
+    // Whole minor units: exact, so no epsilon is needed anywhere.
+    final balance = (rows.first['balance'] as num).round();
+    final deltaMinor = toMinor(delta);
+    final newBalance = balance + deltaMinor;
+    if (!allowNegative && newBalance < 0) {
       throw InsufficientBalanceException(
-        'Insufficient balance (have ${balance.toStringAsFixed(2)}, need ${(-delta).toStringAsFixed(2)})',
+        'Insufficient balance (have ${fromMinor(balance).toStringAsFixed(2)}, '
+        'need ${fromMinor(-deltaMinor).toStringAsFixed(2)})',
       );
     }
     await txn.update(
@@ -77,14 +79,17 @@ class AccountRepository {
 
   /// Update account balance
   Future<void> updateBalance(String accountId, double newBalance) async {
-    await _dbHelper.updateAccountBalance(accountId, roundMoney(newBalance));
+    await _dbHelper.updateAccountBalance(accountId, newBalance);
   }
 
   /// Add amount to account balance
   Future<void> addToBalance(String accountId, double amount) async {
     final account = await getAccountById(accountId);
     if (account != null) {
-      await updateBalance(accountId, account.balance + amount);
+      await updateBalance(
+        accountId,
+        fromMinor(toMinor(account.balance) + toMinor(amount)),
+      );
     }
   }
 
@@ -92,13 +97,13 @@ class AccountRepository {
   Future<void> subtractFromBalance(String accountId, double amount) async {
     final account = await getAccountById(accountId);
     if (account != null) {
-      final newBalance = account.balance - amount;
-      if (newBalance < -_epsilon) {
+      final newBalance = toMinor(account.balance) - toMinor(amount);
+      if (newBalance < 0) {
         throw InsufficientBalanceException(
           'Insufficient balance (have ${account.balance.toStringAsFixed(2)}, need ${amount.toStringAsFixed(2)})',
         );
       }
-      await updateBalance(accountId, newBalance);
+      await updateBalance(accountId, fromMinor(newBalance));
     }
   }
 
@@ -110,11 +115,7 @@ class AccountRepository {
   /// Get total balance across all accounts
   Future<double> getTotalBalance() async {
     final accounts = await getAllAccounts();
-    double total = 0.0;
-    for (final account in accounts) {
-      total += account.balance;
-    }
-    return total;
+    return sumMoney(accounts.map((a) => a.balance));
   }
 
   /// Add new account
@@ -165,7 +166,7 @@ class AccountRepository {
         limit: 1,
       );
       if (rows.isEmpty) return;
-      if ((rows.first['balance'] as num).abs() > _epsilon) {
+      if ((rows.first['balance'] as num).round() != 0) {
         throw AccountInUseException();
       }
       for (final (table, column) in _accountReferences) {

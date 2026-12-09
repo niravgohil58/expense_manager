@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors/app_exceptions.dart';
+import '../../core/money/money.dart';
 import '../../data/models/income_model.dart';
 import '../../data/query/date_bounds.dart';
 import '../../data/query/income_filters.dart';
@@ -42,13 +43,11 @@ class IncomeProvider extends ChangeNotifier {
     final start = DateTime(now.year, now.month, 1);
     final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
 
-    double total = 0;
-    for (final income in _incomes) {
-      if (isWithinRange(income.date, start, end)) {
-        total += income.amount;
-      }
-    }
-    return total;
+    return sumMoney(
+      _incomes
+          .where((income) => isWithinRange(income.date, start, end))
+          .map((income) => income.amount),
+    );
   }
 
   /// Incomes in [month] of [year] (reports / analytics).

@@ -24,7 +24,6 @@ class UdharRepository {
 
   static const String _udharTable = 'udhar';
   static const String _settlementTable = 'udhar_settlements';
-  static const double _eps = 1e-9;
 
   // ============ UDHAR OPERATIONS ============
 
@@ -105,21 +104,13 @@ class UdharRepository {
   /// Get total pending amount for 'dena' (Aapko Milna Hai)
   Future<double> getTotalPendingDena() async {
     final udharList = await getUdharDena();
-    double total = 0.0;
-    for (final udhar in udharList) {
-      total += udhar.pendingAmount;
-    }
-    return total;
+    return sumMoney(udharList.map((u) => u.pendingAmount));
   }
 
   /// Get total pending amount for 'lena' (Aapko Dena Hai)
   Future<double> getTotalPendingLena() async {
     final udharList = await getUdharLena();
-    double total = 0.0;
-    for (final udhar in udharList) {
-      total += udhar.pendingAmount;
-    }
-    return total;
+    return sumMoney(udharList.map((u) => u.pendingAmount));
   }
 
   /// Update udhar
@@ -226,15 +217,17 @@ class UdharRepository {
         throw StateError('Udhar not found: $udharId');
       }
       final udhar = Udhar.fromMap(udharRows.first);
-      final pending = udhar.amount - udhar.paidAmount;
-      if (amount - pending > _eps) {
+      // Whole minor units, so the comparisons are exact.
+      final pendingMinor = toMinor(udhar.amount) - toMinor(udhar.paidAmount);
+      if (toMinor(amount) > pendingMinor) {
         throw StateError('Settlement exceeds pending amount');
       }
 
       await txn.insert(_settlementTable, settlement.toMap());
 
-      final newPaidAmount = roundMoney(udhar.paidAmount + amount);
-      final newStatus = newPaidAmount >= udhar.amount - _eps
+      final newPaidMinor = toMinor(udhar.paidAmount) + toMinor(amount);
+      final newPaidAmount = fromMinor(newPaidMinor);
+      final newStatus = newPaidMinor >= toMinor(udhar.amount)
           ? UdharStatus.completed
           : UdharStatus.partial;
 
@@ -304,12 +297,15 @@ class UdharRepository {
         );
       }
 
-      final rawPaid = roundMoney(udhar.paidAmount - settlement.amount);
-      final newPaid = rawPaid.clamp(0.0, udhar.amount);
+      final totalMinor = toMinor(udhar.amount);
+      final newPaidMinor =
+          (toMinor(udhar.paidAmount) - toMinor(settlement.amount))
+              .clamp(0, totalMinor);
+      final newPaid = fromMinor(newPaidMinor);
       final UdharStatus newStatus;
-      if (newPaid <= _eps) {
+      if (newPaidMinor == 0) {
         newStatus = UdharStatus.pending;
-      } else if (newPaid >= udhar.amount - _eps) {
+      } else if (newPaidMinor >= totalMinor) {
         newStatus = UdharStatus.completed;
       } else {
         newStatus = UdharStatus.partial;

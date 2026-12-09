@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' hide Category;
 
 import '../../core/errors/app_exceptions.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/money/money.dart';
 import '../../core/notifications/local_notification_service.dart';
 import '../../core/preferences/app_preferences.dart';
 import '../../data/models/category_model.dart';
@@ -61,11 +62,7 @@ class ExpenseProvider extends ChangeNotifier {
 
   /// Get total for current month
   double get currentMonthTotal {
-    double total = 0.0;
-    for (final expense in currentMonthExpenses) {
-      total += expense.amount;
-    }
-    return total;
+    return sumMoney(currentMonthExpenses.map((e) => e.amount));
   }
 
   /// Replace expense list filters and reload list query (home/report unaffected).
@@ -286,12 +283,12 @@ class ExpenseProvider extends ChangeNotifier {
     DateTime start,
     DateTime end,
   ) {
-    double sum = 0;
-    for (final e in _expenses) {
-      if (e.category.id != categoryId) continue;
-      if (isWithinRange(e.date, start, end)) sum += e.amount;
-    }
-    return sum;
+    return sumMoney(
+      _expenses
+          .where((e) => e.category.id == categoryId)
+          .where((e) => isWithinRange(e.date, start, end))
+          .map((e) => e.amount),
+    );
   }
 
   /// Clear error

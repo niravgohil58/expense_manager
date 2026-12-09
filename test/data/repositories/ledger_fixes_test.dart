@@ -164,7 +164,7 @@ void main() {
     await DatabaseHelper.resetForTesting();
 
     final upgraded = await DatabaseHelper.instance.database;
-    expect(await upgraded.getVersion(), 6);
+    expect(await upgraded.getVersion(), 7);
     final indexes = await upgraded.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'",
     );

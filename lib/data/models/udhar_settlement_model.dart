@@ -1,3 +1,5 @@
+import '../../core/money/money.dart';
+
 /// UdharSettlement model representing a partial or full settlement
 class UdharSettlement {
   final String id;
@@ -23,7 +25,7 @@ class UdharSettlement {
     return UdharSettlement(
       id: map['id'] as String,
       udharId: map['udharId'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: fromMinor(map['amount'] as num),
       accountId: map['accountId'] as String,
       date: DateTime.parse(map['date'] as String),
       note: map['note'] as String?,
@@ -36,7 +38,7 @@ class UdharSettlement {
     return {
       'id': id,
       'udharId': udharId,
-      'amount': amount,
+      'amount': toMinor(amount),
       'accountId': accountId,
       'date': date.toIso8601String(),
       'note': note,

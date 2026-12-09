@@ -79,7 +79,7 @@ void main() {
       await _createV1Database();
 
       final db = await DatabaseHelper.instance.database;
-      expect(await db.getVersion(), 6);
+      expect(await db.getVersion(), 7);
 
       final tables = (await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'table'",
@@ -99,11 +99,14 @@ void main() {
       )).map((r) => r['name']).toSet();
       expect(cols, contains('attachmentPath'));
 
-      expect((await db.query('accounts')).single['balance'], 250.5);
+      // Decimal REAL amounts become integer minor units (cents/paise).
+      final balance = (await db.query('accounts')).single['balance'];
+      expect(balance, isA<int>());
+      expect(balance, 25050);
 
       // The legacy category name is rewritten to the seeded category id.
       final expense = (await db.query('expenses')).single;
-      expect(expense['amount'], 49.5);
+      expect(expense['amount'], 4950);
       expect(expense['category'], 'food');
 
       expect(await db.query('categories'), hasLength(5));
@@ -111,6 +114,20 @@ void main() {
         "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'",
       );
       expect(indexes, hasLength(7));
+
+      // The table swap must leave every foreign key pointing at the real
+      // table names, with no orphaned rows.
+      final fkTargets = (await db.rawQuery(
+        'PRAGMA foreign_key_list(expenses)',
+      )).map((r) => r['table']).toSet();
+      expect(fkTargets, {'accounts', 'categories'});
+      expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+      expect(
+        (await db.rawQuery(
+          "SELECT name FROM sqlite_master WHERE name LIKE '%_new'",
+        )),
+        isEmpty,
+      );
 
       // Foreign keys stay enforced after the upgrade.
       expect(
