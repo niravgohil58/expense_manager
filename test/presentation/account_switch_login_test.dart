@@ -1,20 +1,15 @@
 import 'package:expense_app/core/database/database_helper.dart';
 import 'package:expense_app/core/preferences/app_preferences.dart';
 import 'package:expense_app/data/repositories/account_repository.dart';
-import 'package:expense_app/presentation/providers/account_provider.dart';
 import 'package:expense_app/presentation/providers/auth_provider.dart';
-import 'package:expense_app/presentation/providers/budget_provider.dart';
-import 'package:expense_app/presentation/providers/category_provider.dart';
-import 'package:expense_app/presentation/providers/expense_provider.dart';
-import 'package:expense_app/presentation/providers/income_provider.dart';
-import 'package:expense_app/presentation/providers/recurring_provider.dart';
-import 'package:expense_app/presentation/providers/udhar_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../support/test_providers.dart';
 
 /// Only [uid] is read by the login flow; everything else is unused.
 class _FakeUser implements User {
@@ -42,28 +37,28 @@ void main() {
     await DatabaseHelper.resetForTesting(deleteFile: true);
     SharedPreferences.setMockInitialValues({});
     prefs = AppPreferences(await SharedPreferences.getInstance());
-    auth = AuthProvider(prefs: prefs, firebaseAuthEnabled: false);
+    auth = testAuthProvider(prefs);
   });
 
   /// Pumps the providers the login flow refreshes and returns a context.
   Future<BuildContext> pumpProviders(WidgetTester tester) async {
     late BuildContext captured;
-    final accounts = AccountProvider();
+    final accounts = testAccountProvider();
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: accounts),
-          ChangeNotifierProvider(create: (_) => CategoryProvider()),
-          ChangeNotifierProvider(create: (_) => BudgetProvider()),
-          ChangeNotifierProvider(create: (_) => RecurringProvider()),
+          ChangeNotifierProvider(create: (_) => testCategoryProvider()),
+          ChangeNotifierProvider(create: (_) => testBudgetProvider()),
+          ChangeNotifierProvider(create: (_) => testRecurringProvider()),
           ChangeNotifierProvider(
-            create: (_) => ExpenseProvider(accountProvider: accounts),
+            create: (_) => testExpenseProvider(accountProvider: accounts),
           ),
           ChangeNotifierProvider(
-            create: (_) => IncomeProvider(accountProvider: accounts),
+            create: (_) => testIncomeProvider(accountProvider: accounts),
           ),
           ChangeNotifierProvider(
-            create: (_) => UdharProvider(accountProvider: accounts),
+            create: (_) => testUdharProvider(accountProvider: accounts),
           ),
         ],
         child: Builder(builder: (context) {

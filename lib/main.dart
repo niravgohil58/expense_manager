@@ -12,6 +12,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'core/ads/ads_controller.dart';
 import 'core/config/firebase_auth_platform.dart';
+import 'core/di/app_dependencies.dart';
 import 'core/diagnostics/crash_reporter.dart';
 import 'core/notifications/local_notification_service.dart';
 import 'core/preferences/app_preferences.dart';
@@ -69,9 +70,13 @@ Future<void> main() async {
     await CrashReporter.install();
   }
 
+  final dependencies = AppDependencies();
+
   final authProvider = AuthProvider(
     prefs: appPreferences,
     firebaseAuthEnabled: firebaseAuthSupportedPlatform,
+    databaseHelper: dependencies.databaseHelper,
+    backupService: dependencies.backups,
   );
 
   final adsController = (Platform.isAndroid || Platform.isIOS)
@@ -86,6 +91,7 @@ Future<void> main() async {
   final purchaseService = PurchaseService(appPreferences: appPreferences);
 
   runApp(MyApp(
+    dependencies: dependencies,
     appPreferences: appPreferences,
     authProvider: authProvider,
     adsController: adsController,
@@ -180,12 +186,14 @@ Locale _localeForLockOverlay() {
 class MyApp extends StatefulWidget {
   const MyApp({
     super.key,
+    required this.dependencies,
     required this.appPreferences,
     required this.authProvider,
     required this.adsController,
     required this.purchaseService,
   });
 
+  final AppDependencies dependencies;
   final AppPreferences appPreferences;
   final AuthProvider authProvider;
   final AdsController adsController;
@@ -243,6 +251,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<AppDependencies>.value(value: widget.dependencies),
         Provider<AppPreferences>.value(value: widget.appPreferences),
         ChangeNotifierProvider.value(value: widget.adsController),
         ChangeNotifierProvider.value(value: widget.authProvider),
@@ -253,16 +262,28 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           create: (_) => LockProvider(widget.appPreferences),
         ),
         ChangeNotifierProvider(
-          create: (_) => BackupProvider(),
+          create: (_) => BackupProvider(service: widget.dependencies.backups),
         ),
         ChangeNotifierProvider(
-          create: (_) => BudgetProvider(),
+          create: (_) =>
+              BudgetProvider(repository: widget.dependencies.budgets),
         ),
         ChangeNotifierProvider(
-          create: (_) => AccountProvider(),
+          create: (_) =>
+              AccountProvider(repository: widget.dependencies.accounts),
         ),
-        ChangeNotifierProvider(create: (_) => CategoryProvider()),
-        ChangeNotifierProvider(create: (_) => RecurringProvider()),
+        ChangeNotifierProvider(
+          create: (_) =>
+              CategoryProvider(repository: widget.dependencies.categories),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => RecurringProvider(
+            recurringRepository: widget.dependencies.recurring,
+            expenseRepository: widget.dependencies.expenses,
+            incomeRepository: widget.dependencies.incomes,
+            categoryRepository: widget.dependencies.categories,
+          ),
+        ),
         ChangeNotifierProvider(
           create: (_) => PurchaseProvider(
             service: widget.purchaseService,
@@ -270,30 +291,27 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             adsController: widget.adsController,
           ),
         ),
-        ChangeNotifierProxyProvider<AccountProvider, ExpenseProvider>(
+        // The account provider lives for the whole app and is never replaced,
+        // so these read it once instead of re-resolving it on every update.
+        ChangeNotifierProvider(
           create: (context) => ExpenseProvider(
+            repository: widget.dependencies.expenses,
+            budgetRepository: widget.dependencies.budgets,
             accountProvider: context.read<AccountProvider>(),
             appPreferences: widget.appPreferences,
           ),
-          update: (context, accountProvider, previous) =>
-              previous ?? ExpenseProvider(
-                accountProvider: accountProvider,
-                appPreferences: widget.appPreferences,
-              ),
         ),
-        ChangeNotifierProxyProvider<AccountProvider, UdharProvider>(
+        ChangeNotifierProvider(
           create: (context) => UdharProvider(
+            repository: widget.dependencies.udhar,
             accountProvider: context.read<AccountProvider>(),
           ),
-          update: (context, accountProvider, previous) =>
-              previous ?? UdharProvider(accountProvider: accountProvider),
         ),
-        ChangeNotifierProxyProvider<AccountProvider, IncomeProvider>(
+        ChangeNotifierProvider(
           create: (context) => IncomeProvider(
+            repository: widget.dependencies.incomes,
             accountProvider: context.read<AccountProvider>(),
           ),
-          update: (context, accountProvider, previous) =>
-              previous ?? IncomeProvider(accountProvider: accountProvider),
         ),
       ],
       child: Consumer2<LockProvider, SettingsProvider>(

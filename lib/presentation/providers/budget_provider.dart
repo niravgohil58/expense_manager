@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/repositories/budget_repository.dart';
 
 class BudgetProvider extends ChangeNotifier {
-  BudgetProvider({BudgetRepository? repository})
-      : _repository = repository ?? BudgetRepository();
+  BudgetProvider({required BudgetRepository repository})
+      : _repository = repository;
 
   final BudgetRepository _repository;
 

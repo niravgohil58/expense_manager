@@ -12,9 +12,9 @@ class UdharProvider extends ChangeNotifier {
   final AccountProvider _accountProvider;
 
   UdharProvider({
-    UdharRepository? repository,
+    required UdharRepository repository,
     required AccountProvider accountProvider,
-  })  : _repository = repository ?? UdharRepository(),
+  })  : _repository = repository,
         _accountProvider = accountProvider;
 
   List<Udhar> _udharList = [];

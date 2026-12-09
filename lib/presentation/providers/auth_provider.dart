@@ -31,8 +31,12 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required AppPreferences prefs,
     required bool firebaseAuthEnabled,
+    required DatabaseHelper databaseHelper,
+    required BackupService backupService,
   })  : _prefs = prefs,
-        _firebaseAuthEnabled = firebaseAuthEnabled {
+        _firebaseAuthEnabled = firebaseAuthEnabled,
+        _db = databaseHelper,
+        _backupService = backupService {
     if (_firebaseAuthEnabled) {
       _authSub = FirebaseAuth.instance.authStateChanges().listen((_) {
         notifyListeners();
@@ -41,6 +45,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   final AppPreferences _prefs;
+  final DatabaseHelper _db;
+  final BackupService _backupService;
   final UserProfileService _profileService = UserProfileService();
   final bool _firebaseAuthEnabled;
   StreamSubscription<User?>? _authSub;
@@ -67,7 +73,7 @@ class AuthProvider extends ChangeNotifier {
     final bound = _prefs.boundLocalDataFirebaseUid;
 
     if (bound != null && bound != user.uid) {
-      final db = DatabaseHelper.instance;
+      final db = _db;
       if (await db.hasUserData()) {
         final choice = await confirmAccountSwitch();
         if (choice == AccountSwitchChoice.cancel) {
@@ -77,7 +83,7 @@ class AuthProvider extends ChangeNotifier {
         if (choice == AccountSwitchChoice.backupAndErase) {
           final String path;
           try {
-            path = await BackupService(db).exportToDocumentsFile();
+            path = await _backupService.exportToDocumentsFile();
           } catch (e) {
             // Nothing has been erased yet: sign out and keep the data.
             await signOut();

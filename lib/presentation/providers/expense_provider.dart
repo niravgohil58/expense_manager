@@ -18,14 +18,17 @@ import 'account_provider.dart';
 /// Provider for managing expense and transfer state
 class ExpenseProvider extends ChangeNotifier {
   final ExpenseRepository _repository;
+  final BudgetRepository _budgetRepository;
   final AccountProvider _accountProvider;
 
   ExpenseProvider({
-    ExpenseRepository? repository,
+    required ExpenseRepository repository,
+    required BudgetRepository budgetRepository,
     required AccountProvider accountProvider,
     this.appPreferences,
     this.pageSize = 50,
-  })  : _repository = repository ?? ExpenseRepository(),
+  })  : _repository = repository,
+        _budgetRepository = budgetRepository,
         _accountProvider = accountProvider;
 
   final AppPreferences? appPreferences;
@@ -373,8 +376,7 @@ class ExpenseProvider extends ChangeNotifier {
     if (prefs == null || !prefs.budgetAlertEnabled) return;
 
     try {
-      final budgetRepo = BudgetRepository();
-      final limits = await budgetRepo.limitsForMonth(date.year, date.month);
+      final limits = await _budgetRepository.limitsForMonth(date.year, date.month);
       final limit = limits[category.id];
       if (limit == null || limit <= 0) return;
 

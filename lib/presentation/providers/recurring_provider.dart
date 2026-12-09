@@ -10,14 +10,14 @@ import '../../data/repositories/recurring_repository.dart';
 
 class RecurringProvider extends ChangeNotifier {
   RecurringProvider({
-    RecurringRepository? recurringRepository,
-    ExpenseRepository? expenseRepository,
-    IncomeRepository? incomeRepository,
-    CategoryRepository? categoryRepository,
-  })  : _recurring = recurringRepository ?? RecurringRepository(),
-        _expense = expenseRepository ?? ExpenseRepository(),
-        _income = incomeRepository ?? IncomeRepository(),
-        _category = categoryRepository ?? CategoryRepository();
+    required RecurringRepository recurringRepository,
+    required ExpenseRepository expenseRepository,
+    required IncomeRepository incomeRepository,
+    required CategoryRepository categoryRepository,
+  })  : _recurring = recurringRepository,
+        _expense = expenseRepository,
+        _income = incomeRepository,
+        _category = categoryRepository;
 
   final RecurringRepository _recurring;
   final ExpenseRepository _expense;

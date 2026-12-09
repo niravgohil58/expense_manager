@@ -9,12 +9,11 @@ import 'package:expense_app/data/repositories/account_repository.dart';
 import 'package:expense_app/data/repositories/expense_repository.dart';
 import 'package:expense_app/data/repositories/income_repository.dart';
 import 'package:expense_app/data/repositories/udhar_repository.dart';
-import 'package:expense_app/presentation/providers/account_provider.dart';
-import 'package:expense_app/presentation/providers/expense_provider.dart';
-import 'package:expense_app/presentation/providers/income_provider.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../support/test_providers.dart';
 
 Future<Category> _category(String id) async {
   final db = await DatabaseHelper.instance.database;
@@ -284,7 +283,7 @@ void main() {
         date: DateTime(now.year, now.month - 1, 15),
       );
 
-      final provider = ExpenseProvider(accountProvider: AccountProvider());
+      final provider = testExpenseProvider();
       final refreshed = _nextNotification(provider);
       expect(provider.currentMonthTotal, 0.0); // first read: not loaded yet
       await refreshed;
@@ -293,7 +292,7 @@ void main() {
 
     test('adding an expense updates the total', () async {
       await AccountRepository().updateBalance('cash', 1000);
-      final provider = ExpenseProvider(accountProvider: AccountProvider());
+      final provider = testExpenseProvider();
       await provider.loadExpenses(showLoading: false);
       expect(provider.currentMonthTotal, 0.0);
 
@@ -315,7 +314,7 @@ void main() {
     });
 
     test('IncomeProvider total and budget-screen category totals', () async {
-      final incomes = IncomeProvider(accountProvider: AccountProvider());
+      final incomes = testIncomeProvider();
       final now = DateTime.now();
       expect(
         await incomes.addIncome(
@@ -329,7 +328,7 @@ void main() {
       await incomes.loadIncomes(showLoading: false);
       expect(incomes.currentMonthTotal, 20.5);
 
-      final expenses = ExpenseProvider(accountProvider: AccountProvider());
+      final expenses = testExpenseProvider();
       await expenses.addExpense(
         amount: 4.5,
         category: await _category('food'),

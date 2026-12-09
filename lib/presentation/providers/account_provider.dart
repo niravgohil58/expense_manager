@@ -8,8 +8,8 @@ import '../../data/repositories/account_repository.dart';
 class AccountProvider extends ChangeNotifier {
   final AccountRepository _repository;
 
-  AccountProvider({AccountRepository? repository})
-      : _repository = repository ?? AccountRepository();
+  AccountProvider({required AccountRepository repository})
+      : _repository = repository;
 
   List<Account> _accounts = [];
   bool _isLoading = false;

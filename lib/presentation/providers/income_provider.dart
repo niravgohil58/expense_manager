@@ -19,10 +19,10 @@ class IncomeProvider extends ChangeNotifier {
   final int pageSize;
 
   IncomeProvider({
-    IncomeRepository? repository,
+    required IncomeRepository repository,
     required AccountProvider accountProvider,
     this.pageSize = 50,
-  })  : _repository = repository ?? IncomeRepository(),
+  })  : _repository = repository,
         _accountProvider = accountProvider;
 
   /// The loaded pages of incomes matching [IncomeFilters]; more are fetched

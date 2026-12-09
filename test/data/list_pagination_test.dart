@@ -6,11 +6,12 @@ import 'package:expense_app/data/query/income_filters.dart';
 import 'package:expense_app/data/repositories/account_repository.dart';
 import 'package:expense_app/data/repositories/expense_repository.dart';
 import 'package:expense_app/data/repositories/income_repository.dart';
-import 'package:expense_app/presentation/providers/account_provider.dart';
 import 'package:expense_app/presentation/providers/expense_provider.dart';
 import 'package:expense_app/presentation/providers/income_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../support/test_providers.dart';
 
 Future<Category> _category(String id) async {
   final db = await DatabaseHelper.instance.database;
@@ -143,7 +144,7 @@ void main() {
 
   group('ExpenseProvider paging', () {
     ExpenseProvider newProvider({int pageSize = 5}) =>
-        ExpenseProvider(accountProvider: AccountProvider(), pageSize: pageSize);
+        testExpenseProvider(pageSize: pageSize);
 
     test('loads page by page until the end', () async {
       await _seedExpenses(12);
@@ -252,7 +253,7 @@ void main() {
 
   group('IncomeProvider paging', () {
     IncomeProvider newProvider() =>
-        IncomeProvider(accountProvider: AccountProvider(), pageSize: 4);
+        testIncomeProvider(pageSize: 4);
 
     test('pages, exposes categories, and restarts on filter change', () async {
       await _seedIncomes(10);

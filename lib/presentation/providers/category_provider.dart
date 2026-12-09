@@ -3,8 +3,8 @@ import '../../data/models/category_model.dart';
 import '../../data/repositories/category_repository.dart';
 
 class CategoryProvider extends ChangeNotifier {
-  CategoryProvider({CategoryRepository? repository})
-      : _repository = repository ?? CategoryRepository();
+  CategoryProvider({required CategoryRepository repository})
+      : _repository = repository;
 
   final CategoryRepository _repository;
 

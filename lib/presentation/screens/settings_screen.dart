@@ -12,10 +12,9 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/constants/supported_currencies.dart';
 import '../../core/constants/text_styles.dart';
-import '../../core/database/database_helper.dart';
+import '../../core/di/app_dependencies.dart';
 import '../../data/backup/backup_crypto.dart';
 import '../../data/backup/backup_service.dart';
-import '../../data/export/csv_export_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/backup_provider.dart';
@@ -214,7 +213,7 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _exportCsv(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final svc = CsvExportService(DatabaseHelper.instance);
+      final svc = context.read<AppDependencies>().csvExport;
       final paths = await svc.exportToDocumentsFiles();
       if (!context.mounted) return;
       final (a, e, i) = paths;
