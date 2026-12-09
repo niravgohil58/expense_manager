@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +25,7 @@ import '../providers/category_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/lock_provider.dart';
 import '../providers/settings_provider.dart';
+
 // For ManageCategoriesScreen route
 
 /// Add expense screen with form
@@ -539,7 +541,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         const Icon(Icons.calendar_today, color: AppColors.primary),
                         const SizedBox(width: DesignConstants.spacingMd),
                         Text(
-                          '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                          DateFormat('dd MMM yyyy').format(_selectedDate),
                           style: AppTextStyles.bodyLarge,
                         ),
                       ],

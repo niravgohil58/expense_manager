@@ -1060,7 +1060,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts left',
+      one: '1 attempt left',
+    );
+    return 'Incorrect PIN ($_temp0)';
   }
 
   @override
@@ -1326,4 +1332,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountSwitchBackupFailed =>
       'Backup failed, so nothing was erased. Please try again.';
+
+  @override
+  String get notifPermissionTitle => 'Permission required';
+
+  @override
+  String get notifPermissionBody =>
+      'Please give the permission from settings for notifications to enable this reminder.';
+
+  @override
+  String get notifOpenSettings => 'Open settings';
+
+  @override
+  String get notifUnavailable =>
+      'Notifications are not available on this platform.';
+
+  @override
+  String get notifSectionDaily => 'Daily reminders';
+
+  @override
+  String get notifSectionSmart => 'Smart alerts';
+
+  @override
+  String get notifMorningTitle => 'Morning reminder';
+
+  @override
+  String get notifMorningSubtitle => 'Log your expenses every morning';
+
+  @override
+  String get notifNightTitle => 'Night reminder';
+
+  @override
+  String get notifNightSubtitle => 'Review your daily spending';
+
+  @override
+  String get notifIncomeTitle => 'Income reminder';
+
+  @override
+  String get notifIncomeSubtitle => 'Add your salary on the 1st of every month';
+
+  @override
+  String get notifReportTitle => 'Report reminder';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'Review your monthly report on day $day of the month';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'Weekly summary';
+
+  @override
+  String get notifWeeklySubtitle => 'Check your weekly spending';
+
+  @override
+  String get notifRecurringTitle => 'Recurring templates';
+
+  @override
+  String get notifRecurringSubtitle => 'Post recurring expenses or income';
+
+  @override
+  String get notifBackupTitle => 'Backup reminder';
+
+  @override
+  String get notifBackupSubtitle => 'Export a backup to keep data safe';
+
+  @override
+  String get notifIouTitle => 'IOU pending reminder';
+
+  @override
+  String get notifIouSubtitle => 'Settle what you owe and collect dues';
+
+  @override
+  String get notifBudgetTitle => 'Budget exceeded';
+
+  @override
+  String get notifBudgetSubtitle => 'Alert when spending exceeds budget';
+
+  @override
+  String get notifInactivityTitle => 'Inactivity nudge';
+
+  @override
+  String get notifInactivitySubtitle => 'Remind if no entries for 2 days';
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'Are you sure you want to delete your account? This will permanently delete your cloud profile and sign-in credentials. The ledger on this device will remain.';
+
+  @override
+  String get profileDeletePermanently => 'Delete permanently';
+
+  @override
+  String get profileAccountDeleted => 'Account deleted successfully.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'For security, please sign out and sign in again before deleting your account.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'Could not delete account: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'Menu';
+
+  @override
+  String get tooltipVoiceAssistant => 'Voice assistant';
+
+  @override
+  String get voiceParseAndGo => 'Parse & go';
 }

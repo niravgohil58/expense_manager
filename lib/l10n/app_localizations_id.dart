@@ -1066,17 +1066,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sisa $count percobaan',
+      one: 'sisa 1 percobaan',
+    );
+    return 'PIN salah ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'Terlalu banyak percobaan salah. Coba lagi dalam $time.';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return 'Tunggu $time';
   }
 
   @override
@@ -1312,27 +1318,144 @@ class AppLocalizationsId extends AppLocalizations {
       'Hal ini tidak dapat dibatalkan jika tidak ada biaya yang menggunakannya.';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'Data dari akun lain';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'Perangkat ini menyimpan pengeluaran di bawah akun lain. Masuk dengan akun ini akan menghapusnya dari perangkat ini.';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue => 'Cadangkan, lalu lanjutkan';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'Hapus dan lanjutkan';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'Batal';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'Cadangan disimpan di $path';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'Pencadangan gagal, jadi tidak ada yang dihapus. Silakan coba lagi.';
+
+  @override
+  String get notifPermissionTitle => 'Izin diperlukan';
+
+  @override
+  String get notifPermissionBody =>
+      'Berikan izin notifikasi di pengaturan untuk mengaktifkan pengingat ini.';
+
+  @override
+  String get notifOpenSettings => 'Buka pengaturan';
+
+  @override
+  String get notifUnavailable => 'Notifikasi tidak tersedia di platform ini.';
+
+  @override
+  String get notifSectionDaily => 'Pengingat harian';
+
+  @override
+  String get notifSectionSmart => 'Peringatan pintar';
+
+  @override
+  String get notifMorningTitle => 'Pengingat pagi';
+
+  @override
+  String get notifMorningSubtitle => 'Catat pengeluaran Anda setiap pagi';
+
+  @override
+  String get notifNightTitle => 'Pengingat malam';
+
+  @override
+  String get notifNightSubtitle => 'Tinjau pengeluaran harian Anda';
+
+  @override
+  String get notifIncomeTitle => 'Pengingat pemasukan';
+
+  @override
+  String get notifIncomeSubtitle =>
+      'Tambahkan gaji Anda pada tanggal 1 setiap bulan';
+
+  @override
+  String get notifReportTitle => 'Pengingat laporan';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'Lihat laporan bulanan Anda pada tanggal $day setiap bulan';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'Ringkasan mingguan';
+
+  @override
+  String get notifWeeklySubtitle => 'Periksa pengeluaran mingguan Anda';
+
+  @override
+  String get notifRecurringTitle => 'Templat berulang';
+
+  @override
+  String get notifRecurringSubtitle =>
+      'Catat pengeluaran atau pemasukan berulang';
+
+  @override
+  String get notifBackupTitle => 'Pengingat cadangan';
+
+  @override
+  String get notifBackupSubtitle => 'Ekspor cadangan agar data tetap aman';
+
+  @override
+  String get notifIouTitle => 'Pengingat utang tertunda';
+
+  @override
+  String get notifIouSubtitle =>
+      'Lunasi yang Anda hutang dan tagih yang menjadi hak Anda';
+
+  @override
+  String get notifBudgetTitle => 'Anggaran terlampaui';
+
+  @override
+  String get notifBudgetSubtitle =>
+      'Peringatan saat pengeluaran melebihi anggaran';
+
+  @override
+  String get notifInactivityTitle => 'Pengingat tidak aktif';
+
+  @override
+  String get notifInactivitySubtitle =>
+      'Ingatkan jika tidak ada catatan selama 2 hari';
+
+  @override
+  String get profileDeleteAccount => 'Hapus akun';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'Yakin ingin menghapus akun Anda? Profil cloud dan kredensial masuk Anda akan dihapus secara permanen. Buku catatan di perangkat ini tetap ada.';
+
+  @override
+  String get profileDeletePermanently => 'Hapus permanen';
+
+  @override
+  String get profileAccountDeleted => 'Akun berhasil dihapus.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'Demi keamanan, keluar lalu masuk lagi sebelum menghapus akun Anda.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'Tidak dapat menghapus akun: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'Menu';
+
+  @override
+  String get tooltipVoiceAssistant => 'Asisten suara';
+
+  @override
+  String get voiceParseAndGo => 'Proses dan lanjutkan';
 }

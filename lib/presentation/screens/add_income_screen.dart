@@ -250,7 +250,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
             IconButton(
               onPressed: _isLoading ? null : _deleteIncome,
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete',
+              tooltip: AppLocalizations.of(context)!.commonDelete,
             ),
         ],
       ),

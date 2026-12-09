@@ -434,7 +434,7 @@
   "lockAppLocked": "App locked",
   "lockEnterPinToContinue": "Enter your PIN to continue",
   "lockUnlock": "Unlock",
-  "lockAttemptsLeft": "Incorrect PIN ({count} attempts left)",
+  "lockAttemptsLeft": "Incorrect PIN ({count, plural, =1{1 attempt left} other{{count} attempts left}})",
   "@lockAttemptsLeft": {
     "placeholders": {
       "count": {
@@ -574,5 +574,54 @@
       }
     }
   },
-  "accountSwitchBackupFailed": "Backup failed, so nothing was erased. Please try again."
+  "accountSwitchBackupFailed": "Backup failed, so nothing was erased. Please try again.",
+  "notifPermissionTitle": "Permission required",
+  "notifPermissionBody": "Please give the permission from settings for notifications to enable this reminder.",
+  "notifOpenSettings": "Open settings",
+  "notifUnavailable": "Notifications are not available on this platform.",
+  "notifSectionDaily": "Daily reminders",
+  "notifSectionSmart": "Smart alerts",
+  "notifMorningTitle": "Morning reminder",
+  "notifMorningSubtitle": "Log your expenses every morning",
+  "notifNightTitle": "Night reminder",
+  "notifNightSubtitle": "Review your daily spending",
+  "notifIncomeTitle": "Income reminder",
+  "notifIncomeSubtitle": "Add your salary on the 1st of every month",
+  "notifReportTitle": "Report reminder",
+  "notifReportSubtitle": "Review your monthly report on day {day} of the month",
+  "@notifReportSubtitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "notifWeeklyTitle": "Weekly summary",
+  "notifWeeklySubtitle": "Check your weekly spending",
+  "notifRecurringTitle": "Recurring templates",
+  "notifRecurringSubtitle": "Post recurring expenses or income",
+  "notifBackupTitle": "Backup reminder",
+  "notifBackupSubtitle": "Export a backup to keep data safe",
+  "notifIouTitle": "IOU pending reminder",
+  "notifIouSubtitle": "Settle what you owe and collect dues",
+  "notifBudgetTitle": "Budget exceeded",
+  "notifBudgetSubtitle": "Alert when spending exceeds budget",
+  "notifInactivityTitle": "Inactivity nudge",
+  "notifInactivitySubtitle": "Remind if no entries for 2 days",
+  "profileDeleteAccount": "Delete account",
+  "profileDeleteAccountBody": "Are you sure you want to delete your account? This will permanently delete your cloud profile and sign-in credentials. The ledger on this device will remain.",
+  "profileDeletePermanently": "Delete permanently",
+  "profileAccountDeleted": "Account deleted successfully.",
+  "profileDeleteNeedsRecentLogin": "For security, please sign out and sign in again before deleting your account.",
+  "profileDeleteFailed": "Could not delete account: {error}",
+  "@profileDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tooltipMenu": "Menu",
+  "tooltipVoiceAssistant": "Voice assistant",
+  "voiceParseAndGo": "Parse & go"
 }

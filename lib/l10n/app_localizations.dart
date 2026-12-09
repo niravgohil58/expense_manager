@@ -2075,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockAttemptsLeft.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect PIN ({count} attempts left)'**
+  /// **'Incorrect PIN ({count, plural, =1{1 attempt left} other{{count} attempts left}})'**
   String lockAttemptsLeft(int count);
 
   /// No description provided for @lockTooManyAttempts.
@@ -2563,6 +2563,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup failed, so nothing was erased. Please try again.'**
   String get accountSwitchBackupFailed;
+
+  /// No description provided for @notifPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission required'**
+  String get notifPermissionTitle;
+
+  /// No description provided for @notifPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please give the permission from settings for notifications to enable this reminder.'**
+  String get notifPermissionBody;
+
+  /// No description provided for @notifOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notifOpenSettings;
+
+  /// No description provided for @notifUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are not available on this platform.'**
+  String get notifUnavailable;
+
+  /// No description provided for @notifSectionDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminders'**
+  String get notifSectionDaily;
+
+  /// No description provided for @notifSectionSmart.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart alerts'**
+  String get notifSectionSmart;
+
+  /// No description provided for @notifMorningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning reminder'**
+  String get notifMorningTitle;
+
+  /// No description provided for @notifMorningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your expenses every morning'**
+  String get notifMorningSubtitle;
+
+  /// No description provided for @notifNightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night reminder'**
+  String get notifNightTitle;
+
+  /// No description provided for @notifNightSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your daily spending'**
+  String get notifNightSubtitle;
+
+  /// No description provided for @notifIncomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income reminder'**
+  String get notifIncomeTitle;
+
+  /// No description provided for @notifIncomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your salary on the 1st of every month'**
+  String get notifIncomeSubtitle;
+
+  /// No description provided for @notifReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report reminder'**
+  String get notifReportTitle;
+
+  /// No description provided for @notifReportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your monthly report on day {day} of the month'**
+  String notifReportSubtitle(int day);
+
+  /// No description provided for @notifWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary'**
+  String get notifWeeklyTitle;
+
+  /// No description provided for @notifWeeklySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your weekly spending'**
+  String get notifWeeklySubtitle;
+
+  /// No description provided for @notifRecurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring templates'**
+  String get notifRecurringTitle;
+
+  /// No description provided for @notifRecurringSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post recurring expenses or income'**
+  String get notifRecurringSubtitle;
+
+  /// No description provided for @notifBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup reminder'**
+  String get notifBackupTitle;
+
+  /// No description provided for @notifBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export a backup to keep data safe'**
+  String get notifBackupSubtitle;
+
+  /// No description provided for @notifIouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IOU pending reminder'**
+  String get notifIouTitle;
+
+  /// No description provided for @notifIouSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle what you owe and collect dues'**
+  String get notifIouSubtitle;
+
+  /// No description provided for @notifBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget exceeded'**
+  String get notifBudgetTitle;
+
+  /// No description provided for @notifBudgetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when spending exceeds budget'**
+  String get notifBudgetSubtitle;
+
+  /// No description provided for @notifInactivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactivity nudge'**
+  String get notifInactivityTitle;
+
+  /// No description provided for @notifInactivitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind if no entries for 2 days'**
+  String get notifInactivitySubtitle;
+
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @profileDeleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your account? This will permanently delete your cloud profile and sign-in credentials. The ledger on this device will remain.'**
+  String get profileDeleteAccountBody;
+
+  /// No description provided for @profileDeletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get profileDeletePermanently;
+
+  /// No description provided for @profileAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted successfully.'**
+  String get profileAccountDeleted;
+
+  /// No description provided for @profileDeleteNeedsRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'For security, please sign out and sign in again before deleting your account.'**
+  String get profileDeleteNeedsRecentLogin;
+
+  /// No description provided for @profileDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete account: {error}'**
+  String profileDeleteFailed(String error);
+
+  /// No description provided for @tooltipMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get tooltipMenu;
+
+  /// No description provided for @tooltipVoiceAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice assistant'**
+  String get tooltipVoiceAssistant;
+
+  /// No description provided for @voiceParseAndGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Parse & go'**
+  String get voiceParseAndGo;
 }
 
 class _AppLocalizationsDelegate

@@ -920,7 +920,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String udharBorrowedOn(String date) {
-    return '९९९० वर कर्ज घेतले';
+    return '$dateवर कर्ज घेतले';
   }
 
   @override
@@ -966,7 +966,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String udharDetailDate(String date) {
-    return 'तारीख: ९९९०';
+    return 'तारीख: $date';
   }
 
   @override
@@ -1010,7 +1010,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String budgetsSpentProgress(String spent, String limit) {
-    return '९९९०/९९९१ खर्च केले';
+    return '$spent / $limit खर्च केले';
   }
 
   @override
@@ -1061,17 +1061,23 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रयत्न बाकी',
+      one: '1 प्रयत्न बाकी',
+    );
+    return 'चुकीचा PIN ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'खूप जास्त चुकीचे प्रयत्न. $time नंतर पुन्हा प्रयत्न करा.';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return '$time थांबा';
   }
 
   @override
@@ -1305,27 +1311,140 @@ class AppLocalizationsMr extends AppLocalizations {
       'कोणतेही खर्च वापरत नसल्यास हे पूर्ववत केले जाऊ शकत नाही.';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'दुसऱ्या खात्याचा डेटा';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'या डिव्हाइसवर दुसऱ्या खात्याखाली खर्च सेव्ह केलेले आहेत. या खात्याने साइन इन केल्यास ते या डिव्हाइसवरून मिटवले जातील.';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue => 'बॅकअप घ्या, मग पुढे जा';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'मिटवा आणि पुढे जा';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'रद्द करा';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'बॅकअप $path येथे सेव्ह झाला';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'बॅकअप अयशस्वी झाला, म्हणून काहीही मिटवले गेले नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get notifPermissionTitle => 'परवानगी आवश्यक आहे';
+
+  @override
+  String get notifPermissionBody =>
+      'हे रिमाइंडर सुरू करण्यासाठी कृपया सेटिंग्जमधून नोटिफिकेशनची परवानगी द्या.';
+
+  @override
+  String get notifOpenSettings => 'सेटिंग्ज उघडा';
+
+  @override
+  String get notifUnavailable => 'या प्लॅटफॉर्मवर नोटिफिकेशन उपलब्ध नाहीत.';
+
+  @override
+  String get notifSectionDaily => 'दैनिक रिमाइंडर';
+
+  @override
+  String get notifSectionSmart => 'स्मार्ट अलर्ट';
+
+  @override
+  String get notifMorningTitle => 'सकाळचे रिमाइंडर';
+
+  @override
+  String get notifMorningSubtitle => 'दररोज सकाळी तुमचे खर्च नोंदवा';
+
+  @override
+  String get notifNightTitle => 'रात्रीचे रिमाइंडर';
+
+  @override
+  String get notifNightSubtitle => 'तुमच्या दिवसभरातील खर्चाचा आढावा घ्या';
+
+  @override
+  String get notifIncomeTitle => 'उत्पन्न रिमाइंडर';
+
+  @override
+  String get notifIncomeSubtitle => 'दर महिन्याच्या 1 तारखेला तुमचा पगार जोडा';
+
+  @override
+  String get notifReportTitle => 'अहवाल रिमाइंडर';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'महिन्याच्या $day तारखेला तुमचा मासिक अहवाल पहा';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'साप्ताहिक सारांश';
+
+  @override
+  String get notifWeeklySubtitle => 'तुमचा साप्ताहिक खर्च तपासा';
+
+  @override
+  String get notifRecurringTitle => 'आवर्ती टेम्पलेट';
+
+  @override
+  String get notifRecurringSubtitle => 'आवर्ती खर्च किंवा उत्पन्न नोंदवा';
+
+  @override
+  String get notifBackupTitle => 'बॅकअप रिमाइंडर';
+
+  @override
+  String get notifBackupSubtitle =>
+      'डेटा सुरक्षित ठेवण्यासाठी बॅकअप निर्यात करा';
+
+  @override
+  String get notifIouTitle => 'थकीत उधारी रिमाइंडर';
+
+  @override
+  String get notifIouSubtitle => 'जे द्यायचे आहे ते फेडा आणि थकबाकी वसूल करा';
+
+  @override
+  String get notifBudgetTitle => 'बजेट ओलांडले';
+
+  @override
+  String get notifBudgetSubtitle => 'खर्च बजेटपेक्षा जास्त झाल्यास अलर्ट';
+
+  @override
+  String get notifInactivityTitle => 'निष्क्रियता रिमाइंडर';
+
+  @override
+  String get notifInactivitySubtitle => '2 दिवस नोंद नसल्यास आठवण करून द्या';
+
+  @override
+  String get profileDeleteAccount => 'खाते हटवा';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'तुम्हाला खरोखर तुमचे खाते हटवायचे आहे का? यामुळे तुमची क्लाउड प्रोफाइल आणि साइन-इन माहिती कायमची हटवली जाईल. या डिव्हाइसवरील हिशोब राहील.';
+
+  @override
+  String get profileDeletePermanently => 'कायमचे हटवा';
+
+  @override
+  String get profileAccountDeleted => 'खाते यशस्वीरित्या हटवले.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'सुरक्षिततेसाठी, खाते हटवण्यापूर्वी कृपया साइन आउट करून पुन्हा साइन इन करा.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'खाते हटवता आले नाही: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'मेनू';
+
+  @override
+  String get tooltipVoiceAssistant => 'व्हॉइस असिस्टंट';
+
+  @override
+  String get voiceParseAndGo => 'पार्स करून पुढे जा';
 }

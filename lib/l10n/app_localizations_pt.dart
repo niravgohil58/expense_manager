@@ -1070,17 +1070,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'restam $count tentativas',
+      one: 'resta 1 tentativa',
+    );
+    return 'PIN incorreto ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'Muitas tentativas incorretas. Tente novamente em $time.';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return 'Aguarde $time';
   }
 
   @override
@@ -1316,27 +1322,144 @@ class AppLocalizationsPt extends AppLocalizations {
       'Isso não pode ser desfeito se nenhuma despesa o utilizar.';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'Dados de outra conta';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'Este dispositivo tem despesas guardadas noutra conta. Iniciar sessão com esta conta irá apagá-las deste dispositivo.';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue => 'Fazer cópia e continuar';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'Apagar e continuar';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'Cancelar';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'Cópia guardada em $path';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'A cópia de segurança falhou, por isso nada foi apagado. Tente novamente.';
+
+  @override
+  String get notifPermissionTitle => 'Permissão necessária';
+
+  @override
+  String get notifPermissionBody =>
+      'Conceda a permissão de notificações nas definições para ativar este lembrete.';
+
+  @override
+  String get notifOpenSettings => 'Abrir definições';
+
+  @override
+  String get notifUnavailable =>
+      'As notificações não estão disponíveis nesta plataforma.';
+
+  @override
+  String get notifSectionDaily => 'Lembretes diários';
+
+  @override
+  String get notifSectionSmart => 'Alertas inteligentes';
+
+  @override
+  String get notifMorningTitle => 'Lembrete da manhã';
+
+  @override
+  String get notifMorningSubtitle => 'Registe as suas despesas todas as manhãs';
+
+  @override
+  String get notifNightTitle => 'Lembrete da noite';
+
+  @override
+  String get notifNightSubtitle => 'Reveja as suas despesas do dia';
+
+  @override
+  String get notifIncomeTitle => 'Lembrete de receitas';
+
+  @override
+  String get notifIncomeSubtitle =>
+      'Adicione o seu salário no dia 1 de cada mês';
+
+  @override
+  String get notifReportTitle => 'Lembrete de relatório';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'Veja o seu relatório mensal no dia $day do mês';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'Resumo semanal';
+
+  @override
+  String get notifWeeklySubtitle => 'Consulte as suas despesas da semana';
+
+  @override
+  String get notifRecurringTitle => 'Modelos recorrentes';
+
+  @override
+  String get notifRecurringSubtitle => 'Lance despesas ou receitas recorrentes';
+
+  @override
+  String get notifBackupTitle => 'Lembrete de cópia';
+
+  @override
+  String get notifBackupSubtitle =>
+      'Exporte uma cópia para manter os dados seguros';
+
+  @override
+  String get notifIouTitle => 'Lembrete de dívidas pendentes';
+
+  @override
+  String get notifIouSubtitle => 'Pague o que deve e cobre o que lhe devem';
+
+  @override
+  String get notifBudgetTitle => 'Orçamento excedido';
+
+  @override
+  String get notifBudgetSubtitle =>
+      'Alerta quando a despesa excede o orçamento';
+
+  @override
+  String get notifInactivityTitle => 'Aviso de inatividade';
+
+  @override
+  String get notifInactivitySubtitle =>
+      'Lembrar se não houver registos durante 2 dias';
+
+  @override
+  String get profileDeleteAccount => 'Eliminar conta';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'Tem a certeza de que quer eliminar a sua conta? O seu perfil na nuvem e as credenciais de início de sessão serão eliminados permanentemente. O registo neste dispositivo será mantido.';
+
+  @override
+  String get profileDeletePermanently => 'Eliminar permanentemente';
+
+  @override
+  String get profileAccountDeleted => 'Conta eliminada com sucesso.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'Por segurança, termine sessão e inicie-a novamente antes de eliminar a conta.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'Não foi possível eliminar a conta: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'Menu';
+
+  @override
+  String get tooltipVoiceAssistant => 'Assistente de voz';
+
+  @override
+  String get voiceParseAndGo => 'Analisar e continuar';
 }

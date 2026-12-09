@@ -172,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () => VoiceAssistantSheet.show(context),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textOnPrimary,
-        tooltip: 'Voice Assistant',
+        tooltip: AppLocalizations.of(context)!.tooltipVoiceAssistant,
         child: const Icon(Icons.mic_rounded),
       ),
     );

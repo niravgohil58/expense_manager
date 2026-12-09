@@ -147,7 +147,7 @@ class _IncomeListScreenState extends State<IncomeListScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: 'Filters',
+            tooltip: AppLocalizations.of(context)!.listFilters,
             icon: const Icon(Icons.filter_list),
             onPressed: () => _showFiltersSheet(context),
           ),

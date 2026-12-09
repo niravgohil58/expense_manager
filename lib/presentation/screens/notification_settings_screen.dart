@@ -57,21 +57,19 @@ class _NotificationSettingsScreenState
             context: context,
             barrierDismissible: false,
             builder: (context) => AlertDialog(
-              title: const Text('Permission Required'),
-              content: const Text(
-                'Please give the permission from settings for notifications to enable this reminder.',
-              ),
+              title: Text(AppLocalizations.of(context)!.notifPermissionTitle),
+              content: Text(AppLocalizations.of(context)!.notifPermissionBody),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context)!.commonCancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.pop(context);
                     openAppSettings();
                   },
-                  child: const Text('Open Settings'),
+                  child: Text(AppLocalizations.of(context)!.notifOpenSettings),
                 ),
               ],
             ),
@@ -124,7 +122,7 @@ class _NotificationSettingsScreenState
               child: Padding(
                 padding: DesignConstants.screenPadding,
                 child: Text(
-                  'Notifications are not available on this platform.',
+                  AppLocalizations.of(context)!.notifUnavailable,
                   style: AppTextStyles.bodyMedium.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -136,9 +134,9 @@ class _NotificationSettingsScreenState
               padding: DesignConstants.screenPadding,
               children: [
                 // ── Daily Reminders ──────────────────────────────
-                const SectionHeader(
+                SectionHeader(
                   icon: Icons.wb_sunny_rounded,
-                  title: 'Daily Reminders',
+                  title: AppLocalizations.of(context)!.notifSectionDaily,
                   color: AppColors.accent,
                 ),
                 const SizedBox(height: DesignConstants.spacingSm),
@@ -146,9 +144,9 @@ class _NotificationSettingsScreenState
                 const SizedBox(height: DesignConstants.spacingLg),
 
                 // ── Monthly ─────────────────────────────────────
-                const SectionHeader(
+                SectionHeader(
                   icon: Icons.calendar_month_rounded,
-                  title: 'Monthly',
+                  title: AppLocalizations.of(context)!.frequencyMonthly,
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: DesignConstants.spacingSm),
@@ -156,9 +154,9 @@ class _NotificationSettingsScreenState
                 const SizedBox(height: DesignConstants.spacingLg),
 
                 // ── Weekly ──────────────────────────────────────
-                const SectionHeader(
+                SectionHeader(
                   icon: Icons.view_week_rounded,
-                  title: 'Weekly',
+                  title: AppLocalizations.of(context)!.frequencyWeekly,
                   color: AppColors.success,
                 ),
                 const SizedBox(height: DesignConstants.spacingSm),
@@ -166,9 +164,9 @@ class _NotificationSettingsScreenState
                 const SizedBox(height: DesignConstants.spacingLg),
 
                 // ── Smart Alerts ────────────────────────────────
-                const SectionHeader(
+                SectionHeader(
                   icon: Icons.psychology_rounded,
-                  title: 'Smart Alerts',
+                  title: AppLocalizations.of(context)!.notifSectionSmart,
                   color: AppColors.expense,
                 ),
                 const SizedBox(height: DesignConstants.spacingSm),
@@ -187,8 +185,8 @@ class _NotificationSettingsScreenState
       children: [
         NotificationToggle(
           icon: Icons.wb_sunny_outlined,
-          title: 'Morning reminder',
-          subtitle: 'Log your expenses every morning',
+          title: AppLocalizations.of(context)!.notifMorningTitle,
+          subtitle: AppLocalizations.of(context)!.notifMorningSubtitle,
           value: _prefs.morningReminderEnabled,
           timeLabel: _timeLabel(
               _prefs.morningReminderHour, _prefs.morningReminderMinute),
@@ -210,8 +208,8 @@ class _NotificationSettingsScreenState
         const Divider(height: 1),
         NotificationToggle(
           icon: Icons.nightlight_round,
-          title: 'Night reminder',
-          subtitle: 'Review your daily spending',
+          title: AppLocalizations.of(context)!.notifNightTitle,
+          subtitle: AppLocalizations.of(context)!.notifNightSubtitle,
           value: _prefs.nightReminderEnabled,
           timeLabel: _timeLabel(
               _prefs.nightReminderHour, _prefs.nightReminderMinute),
@@ -241,8 +239,8 @@ class _NotificationSettingsScreenState
       children: [
         NotificationToggle(
           icon: Icons.account_balance_wallet_outlined,
-          title: 'Income reminder',
-          subtitle: 'Add salary on the 1st of every month',
+          title: AppLocalizations.of(context)!.notifIncomeTitle,
+          subtitle: AppLocalizations.of(context)!.notifIncomeSubtitle,
           value: _prefs.monthlyIncomeReminderEnabled,
           timeLabel: _timeLabel(_prefs.monthlyIncomeReminderHour,
               _prefs.monthlyIncomeReminderMinute),
@@ -264,9 +262,9 @@ class _NotificationSettingsScreenState
         const Divider(height: 1),
         NotificationToggle(
           icon: Icons.pie_chart_outline_rounded,
-          title: 'Report reminder',
-          subtitle:
-              'Review your monthly report on the ${_ordinal(_prefs.monthlyReportReminderDay)}',
+          title: AppLocalizations.of(context)!.notifReportTitle,
+          subtitle: AppLocalizations.of(context)!.notifReportSubtitle(
+              _prefs.monthlyReportReminderDay),
           value: _prefs.monthlyReportReminderEnabled,
           timeLabel: _timeLabel(_prefs.monthlyReportReminderHour,
               _prefs.monthlyReportReminderMinute),
@@ -296,8 +294,8 @@ class _NotificationSettingsScreenState
       children: [
         NotificationToggle(
           icon: Icons.summarize_outlined,
-          title: 'Weekly summary',
-          subtitle: 'Check your weekly spending',
+          title: AppLocalizations.of(context)!.notifWeeklyTitle,
+          subtitle: AppLocalizations.of(context)!.notifWeeklySubtitle,
           value: _prefs.weeklySummaryReminderEnabled,
           timeLabel: _timeLabel(_prefs.weeklySummaryReminderHour,
               _prefs.weeklySummaryReminderMinute),
@@ -325,8 +323,8 @@ class _NotificationSettingsScreenState
         const Divider(height: 1),
         NotificationToggle(
           icon: Icons.repeat_rounded,
-          title: 'Recurring templates',
-          subtitle: 'Post recurring expenses or income',
+          title: AppLocalizations.of(context)!.notifRecurringTitle,
+          subtitle: AppLocalizations.of(context)!.notifRecurringSubtitle,
           value: _prefs.recurringReminderEnabled,
           timeLabel: _timeLabel(_prefs.recurringReminderHour,
               _prefs.recurringReminderMinute),
@@ -354,8 +352,8 @@ class _NotificationSettingsScreenState
         const Divider(height: 1),
         NotificationToggle(
           icon: Icons.backup_outlined,
-          title: 'Backup reminder',
-          subtitle: 'Export a backup to keep data safe',
+          title: AppLocalizations.of(context)!.notifBackupTitle,
+          subtitle: AppLocalizations.of(context)!.notifBackupSubtitle,
           value: _prefs.backupReminderEnabled,
           timeLabel: _timeLabel(
               _prefs.backupReminderHour, _prefs.backupReminderMinute),
@@ -391,8 +389,8 @@ class _NotificationSettingsScreenState
       children: [
         NotificationToggle(
           icon: Icons.handshake_outlined,
-          title: 'IOU pending reminder',
-          subtitle: 'Settle what you owe and collect dues',
+          title: AppLocalizations.of(context)!.notifIouTitle,
+          subtitle: AppLocalizations.of(context)!.notifIouSubtitle,
           value: _prefs.iouReminderEnabled,
           timeLabel: _timeLabel(
               _prefs.iouReminderHour, _prefs.iouReminderMinute),
@@ -420,8 +418,8 @@ class _NotificationSettingsScreenState
         const Divider(height: 1),
         NotificationToggle(
           icon: Icons.warning_amber_rounded,
-          title: 'Budget exceeded',
-          subtitle: 'Alert when spending exceeds budget',
+          title: AppLocalizations.of(context)!.notifBudgetTitle,
+          subtitle: AppLocalizations.of(context)!.notifBudgetSubtitle,
           value: _prefs.budgetAlertEnabled,
           onChanged: (v) async {
             await _prefs.setBudgetAlertEnabled(v);
@@ -431,8 +429,8 @@ class _NotificationSettingsScreenState
         const Divider(height: 1),
         NotificationToggle(
           icon: Icons.edit_notifications_outlined,
-          title: 'Inactivity nudge',
-          subtitle: 'Remind if no entries for 2 days',
+          title: AppLocalizations.of(context)!.notifInactivityTitle,
+          subtitle: AppLocalizations.of(context)!.notifInactivitySubtitle,
           value: _prefs.inactivityReminderEnabled,
           onChanged: (v) async {
             if (v && !await _ensurePermission()) return;
@@ -443,20 +441,6 @@ class _NotificationSettingsScreenState
         ),
       ],
     );
-  }
-
-  static String _ordinal(int day) {
-    if (day >= 11 && day <= 13) return '${day}th';
-    switch (day % 10) {
-      case 1:
-        return '${day}st';
-      case 2:
-        return '${day}nd';
-      case 3:
-        return '${day}rd';
-      default:
-        return '${day}th';
-    }
   }
 }
 

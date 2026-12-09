@@ -11,6 +11,7 @@ import '../../core/localization/l10n_helpers.dart';
 import '../../core/services/voice_command_service.dart';
 import '../../data/models/account_model.dart';
 import '../../data/models/category_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/category_provider.dart';
 
@@ -374,7 +375,7 @@ class _VoiceAssistantSheetState extends State<VoiceAssistantSheet>
               children: [
                 TextButton(
                   onPressed: () => context.pop(),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context)!.commonCancel),
                 ),
                 if (_words.isNotEmpty)
                   ElevatedButton(
@@ -386,7 +387,7 @@ class _VoiceAssistantSheetState extends State<VoiceAssistantSheet>
                         borderRadius: DesignConstants.borderRadiusMd,
                       ),
                     ),
-                    child: const Text('Parse & Go'),
+                    child: Text(AppLocalizations.of(context)!.voiceParseAndGo),
                   ),
               ],
             ),

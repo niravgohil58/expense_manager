@@ -1076,17 +1076,23 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count முயற்சிகள் மீதம்',
+      one: '1 முயற்சி மீதம்',
+    );
+    return 'தவறான PIN ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'அதிகமான தவறான முயற்சிகள். $time கழித்து மீண்டும் முயற்சிக்கவும்.';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return '$time காத்திருக்கவும்';
   }
 
   @override
@@ -1322,27 +1328,148 @@ class AppLocalizationsTa extends AppLocalizations {
       'செலவுகள் எதுவும் பயன்படுத்தப்படாவிட்டால், இதைச் செயல்தவிர்க்க முடியாது.';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'மற்றொரு கணக்கின் தரவு';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'இந்தச் சாதனத்தில் வேறொரு கணக்கின் கீழ் செலவுகள் சேமிக்கப்பட்டுள்ளன. இந்தக் கணக்கில் உள்நுழைந்தால் அவை இந்தச் சாதனத்திலிருந்து அழிக்கப்படும்.';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue =>
+      'காப்புப் பிரதி எடுத்து, தொடரவும்';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'அழித்துத் தொடரவும்';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'ரத்துசெய்';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'காப்புப் பிரதி $path இல் சேமிக்கப்பட்டது';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'காப்புப் பிரதி தோல்வியடைந்தது, எனவே எதுவும் அழிக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get notifPermissionTitle => 'அனுமதி தேவை';
+
+  @override
+  String get notifPermissionBody =>
+      'இந்த நினைவூட்டலை இயக்க, அமைப்புகளில் அறிவிப்புகளுக்கான அனுமதியை வழங்கவும்.';
+
+  @override
+  String get notifOpenSettings => 'அமைப்புகளைத் திற';
+
+  @override
+  String get notifUnavailable => 'இந்தத் தளத்தில் அறிவிப்புகள் கிடைக்கவில்லை.';
+
+  @override
+  String get notifSectionDaily => 'தினசரி நினைவூட்டல்கள்';
+
+  @override
+  String get notifSectionSmart => 'ஸ்மார்ட் எச்சரிக்கைகள்';
+
+  @override
+  String get notifMorningTitle => 'காலை நினைவூட்டல்';
+
+  @override
+  String get notifMorningSubtitle =>
+      'ஒவ்வொரு காலையும் உங்கள் செலவுகளைப் பதிவு செய்யுங்கள்';
+
+  @override
+  String get notifNightTitle => 'இரவு நினைவூட்டல்';
+
+  @override
+  String get notifNightSubtitle =>
+      'உங்கள் அன்றாடச் செலவுகளை மதிப்பாய்வு செய்யுங்கள்';
+
+  @override
+  String get notifIncomeTitle => 'வருமான நினைவூட்டல்';
+
+  @override
+  String get notifIncomeSubtitle =>
+      'ஒவ்வொரு மாதமும் 1ஆம் தேதி உங்கள் சம்பளத்தைச் சேர்க்கவும்';
+
+  @override
+  String get notifReportTitle => 'அறிக்கை நினைவூட்டல்';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'மாதத்தின் $dayஆம் தேதி உங்கள் மாத அறிக்கையைப் பாருங்கள்';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'வாராந்திரச் சுருக்கம்';
+
+  @override
+  String get notifWeeklySubtitle =>
+      'உங்கள் வாராந்திரச் செலவுகளைச் சரிபார்க்கவும்';
+
+  @override
+  String get notifRecurringTitle => 'மீண்டும் நிகழும் வார்ப்புருக்கள்';
+
+  @override
+  String get notifRecurringSubtitle =>
+      'மீண்டும் நிகழும் செலவு அல்லது வருமானத்தைப் பதிவு செய்யுங்கள்';
+
+  @override
+  String get notifBackupTitle => 'காப்புப் பிரதி நினைவூட்டல்';
+
+  @override
+  String get notifBackupSubtitle =>
+      'தரவைப் பாதுகாக்க காப்புப் பிரதியை ஏற்றுமதி செய்யுங்கள்';
+
+  @override
+  String get notifIouTitle => 'நிலுவைக் கடன் நினைவூட்டல்';
+
+  @override
+  String get notifIouSubtitle =>
+      'நீங்கள் தர வேண்டியதைச் செலுத்தி, வர வேண்டியதை வசூலியுங்கள்';
+
+  @override
+  String get notifBudgetTitle => 'பட்ஜெட் மீறப்பட்டது';
+
+  @override
+  String get notifBudgetSubtitle => 'செலவு பட்ஜெட்டை மீறினால் எச்சரிக்கை';
+
+  @override
+  String get notifInactivityTitle => 'செயலற்ற நிலை நினைவூட்டல்';
+
+  @override
+  String get notifInactivitySubtitle =>
+      '2 நாட்களுக்குப் பதிவுகள் இல்லையெனில் நினைவூட்டு';
+
+  @override
+  String get profileDeleteAccount => 'கணக்கை நீக்கு';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'உங்கள் கணக்கை நீக்க விரும்புகிறீர்களா? இது உங்கள் கிளவுட் சுயவிவரத்தையும் உள்நுழைவு விவரங்களையும் நிரந்தரமாக நீக்கும். இந்தச் சாதனத்தில் உள்ள கணக்குப் பதிவுகள் அப்படியே இருக்கும்.';
+
+  @override
+  String get profileDeletePermanently => 'நிரந்தரமாக நீக்கு';
+
+  @override
+  String get profileAccountDeleted => 'கணக்கு வெற்றிகரமாக நீக்கப்பட்டது.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'பாதுகாப்பிற்காக, கணக்கை நீக்கும் முன் வெளியேறி மீண்டும் உள்நுழையவும்.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'கணக்கை நீக்க முடியவில்லை: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'மெனு';
+
+  @override
+  String get tooltipVoiceAssistant => 'குரல் உதவியாளர்';
+
+  @override
+  String get voiceParseAndGo => 'பகுப்பாய்ந்து செல்';
 }

@@ -90,21 +90,19 @@ class ProfileScreen extends StatelessWidget {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Delete Account'),
-                        content: const Text(
-                          'Are you sure you want to delete your account? '
-                          'This will permanently delete your cloud profile and authentication credentials. '
-                          'Your local device ledger will remain intact.',
+                        title: Text(AppLocalizations.of(ctx)!.profileDeleteAccount),
+                        content: Text(
+                          AppLocalizations.of(ctx)!.profileDeleteAccountBody,
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
+                            child: Text(AppLocalizations.of(ctx)!.commonCancel),
                           ),
                           FilledButton(
                             style: FilledButton.styleFrom(backgroundColor: scheme.error),
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Delete Permanently'),
+                            child: Text(AppLocalizations.of(ctx)!.profileDeletePermanently),
                           ),
                         ],
                       ),
@@ -117,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
                       final ok = await auth.deleteAccount(context);
                       if (ok && context.mounted) {
                         messenger.showSnackBar(
-                          const SnackBar(content: Text('Account deleted successfully.')),
+                          SnackBar(content: Text(AppLocalizations.of(context)!.profileAccountDeleted)),
                         );
                         context.go('/login');
                       }
@@ -127,8 +125,8 @@ class ProfileScreen extends StatelessWidget {
                           SnackBar(
                             content: Text(
                               e.toString().contains('requires-recent-login')
-                                  ? 'For security, please log out and log in again before deleting your account.'
-                                  : 'Could not delete account: $e',
+                                  ? AppLocalizations.of(context)!.profileDeleteNeedsRecentLogin
+                                  : AppLocalizations.of(context)!.profileDeleteFailed(e.toString()),
                             ),
                           ),
                         );
@@ -136,7 +134,7 @@ class ProfileScreen extends StatelessWidget {
                     }
                   },
                   icon: const Icon(Icons.delete_forever_rounded),
-                  label: const Text('Delete Account'),
+                  label: Text(AppLocalizations.of(context)!.profileDeleteAccount),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     foregroundColor: scheme.error,

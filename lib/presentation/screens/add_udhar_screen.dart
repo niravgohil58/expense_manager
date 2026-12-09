@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -12,7 +13,6 @@ import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/udhar_provider.dart';
-
 
 /// Add udhar screen with form
 class AddUdharScreen extends StatefulWidget {
@@ -246,7 +246,7 @@ class _AddUdharScreenState extends State<AddUdharScreen> {
                       const Icon(Icons.calendar_today, color: AppColors.primary),
                       const SizedBox(width: DesignConstants.spacingMd),
                       Text(
-                        '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                        DateFormat('dd MMM yyyy').format(_selectedDate),
                         style: AppTextStyles.bodyLarge,
                       ),
                     ],

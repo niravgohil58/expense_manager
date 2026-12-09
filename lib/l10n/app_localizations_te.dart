@@ -1067,17 +1067,23 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ప్రయత్నాలు మిగిలి ఉన్నాయి',
+      one: '1 ప్రయత్నం మిగిలి ఉంది',
+    );
+    return 'తప్పు PIN ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'చాలా ఎక్కువ తప్పు ప్రయత్నాలు. $time తర్వాత మళ్లీ ప్రయత్నించండి.';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return '$time వేచి ఉండండి';
   }
 
   @override
@@ -1314,27 +1320,144 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఎటువంటి ఖర్చులు ఉపయోగించకుంటే ఇది రద్దు చేయబడదు.';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'మరో ఖాతా డేటా';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'ఈ పరికరంలో వేరే ఖాతా కింద ఖర్చులు సేవ్ చేయబడ్డాయి. ఈ ఖాతాతో సైన్ ఇన్ చేస్తే అవి ఈ పరికరం నుండి తొలగించబడతాయి.';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue => 'బ్యాకప్ తీసుకుని, కొనసాగించండి';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'తొలగించి కొనసాగించండి';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'రద్దు చేయి';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'బ్యాకప్ $path లో సేవ్ చేయబడింది';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'బ్యాకప్ విఫలమైంది, కాబట్టి ఏదీ తొలగించబడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get notifPermissionTitle => 'అనుమతి అవసరం';
+
+  @override
+  String get notifPermissionBody =>
+      'ఈ రిమైండర్‌ను ఆన్ చేయడానికి దయచేసి సెట్టింగ్‌లలో నోటిఫికేషన్‌ల అనుమతి ఇవ్వండి.';
+
+  @override
+  String get notifOpenSettings => 'సెట్టింగ్‌లను తెరవండి';
+
+  @override
+  String get notifUnavailable =>
+      'ఈ ప్లాట్‌ఫారమ్‌లో నోటిఫికేషన్‌లు అందుబాటులో లేవు.';
+
+  @override
+  String get notifSectionDaily => 'రోజువారీ రిమైండర్‌లు';
+
+  @override
+  String get notifSectionSmart => 'స్మార్ట్ హెచ్చరికలు';
+
+  @override
+  String get notifMorningTitle => 'ఉదయం రిమైండర్';
+
+  @override
+  String get notifMorningSubtitle => 'ప్రతి ఉదయం మీ ఖర్చులను నమోదు చేయండి';
+
+  @override
+  String get notifNightTitle => 'రాత్రి రిమైండర్';
+
+  @override
+  String get notifNightSubtitle => 'మీ రోజువారీ ఖర్చులను సమీక్షించండి';
+
+  @override
+  String get notifIncomeTitle => 'ఆదాయ రిమైండర్';
+
+  @override
+  String get notifIncomeSubtitle => 'ప్రతి నెల 1వ తేదీన మీ జీతాన్ని జోడించండి';
+
+  @override
+  String get notifReportTitle => 'నివేదిక రిమైండర్';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'నెలలో $dayవ తేదీన మీ నెలవారీ నివేదికను చూడండి';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'వారపు సారాంశం';
+
+  @override
+  String get notifWeeklySubtitle => 'మీ వారపు ఖర్చులను చూడండి';
+
+  @override
+  String get notifRecurringTitle => 'పునరావృత టెంప్లేట్‌లు';
+
+  @override
+  String get notifRecurringSubtitle =>
+      'పునరావృత ఖర్చులు లేదా ఆదాయాన్ని నమోదు చేయండి';
+
+  @override
+  String get notifBackupTitle => 'బ్యాకప్ రిమైండర్';
+
+  @override
+  String get notifBackupSubtitle =>
+      'డేటా సురక్షితంగా ఉంచడానికి బ్యాకప్‌ను ఎగుమతి చేయండి';
+
+  @override
+  String get notifIouTitle => 'బాకీ అప్పుల రిమైండర్';
+
+  @override
+  String get notifIouSubtitle =>
+      'మీరు ఇవ్వాల్సినది చెల్లించి, రావాల్సినది వసూలు చేసుకోండి';
+
+  @override
+  String get notifBudgetTitle => 'బడ్జెట్ మించిపోయింది';
+
+  @override
+  String get notifBudgetSubtitle => 'ఖర్చు బడ్జెట్‌ను మించినప్పుడు హెచ్చరిక';
+
+  @override
+  String get notifInactivityTitle => 'నిష్క్రియ రిమైండర్';
+
+  @override
+  String get notifInactivitySubtitle =>
+      '2 రోజులు ఎలాంటి నమోదు లేకపోతే గుర్తు చేయండి';
+
+  @override
+  String get profileDeleteAccount => 'ఖాతాను తొలగించండి';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'మీరు నిజంగా మీ ఖాతాను తొలగించాలనుకుంటున్నారా? ఇది మీ క్లౌడ్ ప్రొఫైల్‌ను, సైన్ ఇన్ వివరాలను శాశ్వతంగా తొలగిస్తుంది. ఈ పరికరంలోని లెక్కలు అలాగే ఉంటాయి.';
+
+  @override
+  String get profileDeletePermanently => 'శాశ్వతంగా తొలగించండి';
+
+  @override
+  String get profileAccountDeleted => 'ఖాతా విజయవంతంగా తొలగించబడింది.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'భద్రత కోసం, ఖాతాను తొలగించే ముందు దయచేసి సైన్ అవుట్ చేసి మళ్లీ సైన్ ఇన్ చేయండి.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'ఖాతాను తొలగించలేకపోయాం: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'మెనూ';
+
+  @override
+  String get tooltipVoiceAssistant => 'వాయిస్ అసిస్టెంట్';
+
+  @override
+  String get voiceParseAndGo => 'విశ్లేషించి వెళ్లు';
 }

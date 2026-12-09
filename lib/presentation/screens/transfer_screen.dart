@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/ads/ads_controller.dart';
@@ -12,7 +13,6 @@ import '../../l10n/app_localizations.dart';
 import '../providers/account_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/settings_provider.dart';
-
 
 /// Transfer screen for moving money between accounts
 class TransferScreen extends StatefulWidget {
@@ -257,7 +257,7 @@ class _TransferScreenState extends State<TransferScreen> {
                         const Icon(Icons.calendar_today, color: AppColors.primary),
                         const SizedBox(width: DesignConstants.spacingMd),
                         Text(
-                          '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                          DateFormat('dd MMM yyyy').format(_selectedDate),
                           style: AppTextStyles.bodyLarge,
                         ),
                       ],

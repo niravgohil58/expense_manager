@@ -1076,17 +1076,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tentatives restantes',
+      one: '1 tentative restante',
+    );
+    return 'Code PIN incorrect ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'Trop de tentatives incorrectes. Réessayez dans $time.';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return 'Patientez $time';
   }
 
   @override
@@ -1325,27 +1331,146 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cela ne peut être annulé si aucune dépense ne l’utilise.';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'Données d\'un autre compte';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'Cet appareil contient des dépenses enregistrées sous un autre compte. Se connecter avec ce compte les effacera de cet appareil.';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue => 'Sauvegarder puis continuer';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'Effacer et continuer';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'Annuler';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'Sauvegarde enregistrée dans $path';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'La sauvegarde a échoué, rien n\'a donc été effacé. Veuillez réessayer.';
+
+  @override
+  String get notifPermissionTitle => 'Autorisation requise';
+
+  @override
+  String get notifPermissionBody =>
+      'Veuillez accorder l\'autorisation de notifications dans les paramètres pour activer ce rappel.';
+
+  @override
+  String get notifOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get notifUnavailable =>
+      'Les notifications ne sont pas disponibles sur cette plateforme.';
+
+  @override
+  String get notifSectionDaily => 'Rappels quotidiens';
+
+  @override
+  String get notifSectionSmart => 'Alertes intelligentes';
+
+  @override
+  String get notifMorningTitle => 'Rappel du matin';
+
+  @override
+  String get notifMorningSubtitle => 'Notez vos dépenses chaque matin';
+
+  @override
+  String get notifNightTitle => 'Rappel du soir';
+
+  @override
+  String get notifNightSubtitle => 'Passez en revue vos dépenses du jour';
+
+  @override
+  String get notifIncomeTitle => 'Rappel de revenus';
+
+  @override
+  String get notifIncomeSubtitle =>
+      'Ajoutez votre salaire le 1er de chaque mois';
+
+  @override
+  String get notifReportTitle => 'Rappel de rapport';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'Consultez votre rapport mensuel le $day du mois';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'Résumé hebdomadaire';
+
+  @override
+  String get notifWeeklySubtitle => 'Vérifiez vos dépenses de la semaine';
+
+  @override
+  String get notifRecurringTitle => 'Modèles récurrents';
+
+  @override
+  String get notifRecurringSubtitle =>
+      'Enregistrez les dépenses ou revenus récurrents';
+
+  @override
+  String get notifBackupTitle => 'Rappel de sauvegarde';
+
+  @override
+  String get notifBackupSubtitle =>
+      'Exportez une sauvegarde pour protéger vos données';
+
+  @override
+  String get notifIouTitle => 'Rappel des dettes en attente';
+
+  @override
+  String get notifIouSubtitle =>
+      'Réglez ce que vous devez et récupérez ce qu\'on vous doit';
+
+  @override
+  String get notifBudgetTitle => 'Budget dépassé';
+
+  @override
+  String get notifBudgetSubtitle =>
+      'Alerte lorsque les dépenses dépassent le budget';
+
+  @override
+  String get notifInactivityTitle => 'Rappel d\'inactivité';
+
+  @override
+  String get notifInactivitySubtitle =>
+      'Rappel s\'il n\'y a aucune saisie depuis 2 jours';
+
+  @override
+  String get profileDeleteAccount => 'Supprimer le compte';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'Voulez-vous vraiment supprimer votre compte ? Votre profil cloud et vos identifiants de connexion seront supprimés définitivement. Le registre de cet appareil sera conservé.';
+
+  @override
+  String get profileDeletePermanently => 'Supprimer définitivement';
+
+  @override
+  String get profileAccountDeleted => 'Compte supprimé avec succès.';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'Pour votre sécurité, déconnectez-vous puis reconnectez-vous avant de supprimer votre compte.';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'Impossible de supprimer le compte : $error';
+  }
+
+  @override
+  String get tooltipMenu => 'Menu';
+
+  @override
+  String get tooltipVoiceAssistant => 'Assistant vocal';
+
+  @override
+  String get voiceParseAndGo => 'Analyser et continuer';
 }

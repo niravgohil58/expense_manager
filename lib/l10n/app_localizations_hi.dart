@@ -1060,17 +1060,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lockAttemptsLeft(int count) {
-    return 'Incorrect PIN ($count attempts left)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रयास बाकी',
+      one: '1 प्रयास बाकी',
+    );
+    return 'गलत PIN ($_temp0)';
   }
 
   @override
   String lockTooManyAttempts(String time) {
-    return 'Too many incorrect attempts. Try again in $time.';
+    return 'बहुत ज़्यादा गलत प्रयास। $time बाद फिर कोशिश करें।';
   }
 
   @override
   String lockWait(String time) {
-    return 'Wait $time';
+    return '$time प्रतीक्षा करें';
   }
 
   @override
@@ -1307,27 +1313,142 @@ class AppLocalizationsHi extends AppLocalizations {
       'यदि कोई खर्च इसका उपयोग नहीं करता है तो इसे पूर्ववत नहीं किया जा सकता है।';
 
   @override
-  String get accountSwitchTitle => 'Data from another account';
+  String get accountSwitchTitle => 'दूसरे खाते का डेटा';
 
   @override
   String get accountSwitchBody =>
-      'This device has expenses saved under a different account. Signing in as this account will erase them from this device.';
+      'इस डिवाइस पर किसी दूसरे खाते के खर्च सेव हैं। इस खाते से साइन इन करने पर वे इस डिवाइस से मिट जाएँगे।';
 
   @override
-  String get accountSwitchBackupAndContinue => 'Back up, then continue';
+  String get accountSwitchBackupAndContinue => 'बैकअप लें, फिर आगे बढ़ें';
 
   @override
-  String get accountSwitchEraseAndContinue => 'Erase and continue';
+  String get accountSwitchEraseAndContinue => 'मिटाएँ और आगे बढ़ें';
 
   @override
-  String get accountSwitchCancel => 'Cancel';
+  String get accountSwitchCancel => 'रद्द करें';
 
   @override
   String accountSwitchBackupSaved(String path) {
-    return 'Backup saved to $path';
+    return 'बैकअप $path में सेव हुआ';
   }
 
   @override
   String get accountSwitchBackupFailed =>
-      'Backup failed, so nothing was erased. Please try again.';
+      'बैकअप विफल रहा, इसलिए कुछ भी नहीं मिटाया गया। कृपया फिर कोशिश करें।';
+
+  @override
+  String get notifPermissionTitle => 'अनुमति ज़रूरी है';
+
+  @override
+  String get notifPermissionBody =>
+      'इस रिमाइंडर को चालू करने के लिए कृपया सेटिंग्स से नोटिफ़िकेशन की अनुमति दें।';
+
+  @override
+  String get notifOpenSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get notifUnavailable =>
+      'इस प्लेटफ़ॉर्म पर नोटिफ़िकेशन उपलब्ध नहीं हैं।';
+
+  @override
+  String get notifSectionDaily => 'दैनिक रिमाइंडर';
+
+  @override
+  String get notifSectionSmart => 'स्मार्ट अलर्ट';
+
+  @override
+  String get notifMorningTitle => 'सुबह का रिमाइंडर';
+
+  @override
+  String get notifMorningSubtitle => 'हर सुबह अपने खर्च दर्ज करें';
+
+  @override
+  String get notifNightTitle => 'रात का रिमाइंडर';
+
+  @override
+  String get notifNightSubtitle => 'अपने दिन भर के खर्च देखें';
+
+  @override
+  String get notifIncomeTitle => 'आय रिमाइंडर';
+
+  @override
+  String get notifIncomeSubtitle => 'हर महीने की 1 तारीख़ को अपना वेतन जोड़ें';
+
+  @override
+  String get notifReportTitle => 'रिपोर्ट रिमाइंडर';
+
+  @override
+  String notifReportSubtitle(int day) {
+    return 'महीने के $day तारीख़ को अपनी मासिक रिपोर्ट देखें';
+  }
+
+  @override
+  String get notifWeeklyTitle => 'साप्ताहिक सारांश';
+
+  @override
+  String get notifWeeklySubtitle => 'अपने साप्ताहिक खर्च देखें';
+
+  @override
+  String get notifRecurringTitle => 'आवर्ती टेम्पलेट';
+
+  @override
+  String get notifRecurringSubtitle => 'आवर्ती खर्च या आय दर्ज करें';
+
+  @override
+  String get notifBackupTitle => 'बैकअप रिमाइंडर';
+
+  @override
+  String get notifBackupSubtitle =>
+      'डेटा सुरक्षित रखने के लिए बैकअप निर्यात करें';
+
+  @override
+  String get notifIouTitle => 'बकाया उधारी रिमाइंडर';
+
+  @override
+  String get notifIouSubtitle => 'जो देना है चुकाएँ और बकाया वसूलें';
+
+  @override
+  String get notifBudgetTitle => 'बजट पार हो गया';
+
+  @override
+  String get notifBudgetSubtitle => 'खर्च बजट से ज़्यादा होने पर अलर्ट';
+
+  @override
+  String get notifInactivityTitle => 'निष्क्रियता रिमाइंडर';
+
+  @override
+  String get notifInactivitySubtitle =>
+      '2 दिन तक कोई प्रविष्टि न होने पर याद दिलाएँ';
+
+  @override
+  String get profileDeleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get profileDeleteAccountBody =>
+      'क्या आप सचमुच अपना खाता हटाना चाहते हैं? इससे आपकी क्लाउड प्रोफ़ाइल और साइन-इन जानकारी हमेशा के लिए हट जाएगी। इस डिवाइस का हिसाब-किताब बना रहेगा।';
+
+  @override
+  String get profileDeletePermanently => 'हमेशा के लिए हटाएँ';
+
+  @override
+  String get profileAccountDeleted => 'खाता सफलतापूर्वक हटा दिया गया।';
+
+  @override
+  String get profileDeleteNeedsRecentLogin =>
+      'सुरक्षा के लिए, खाता हटाने से पहले कृपया साइन आउट करके दोबारा साइन इन करें।';
+
+  @override
+  String profileDeleteFailed(String error) {
+    return 'खाता हटाया नहीं जा सका: $error';
+  }
+
+  @override
+  String get tooltipMenu => 'मेन्यू';
+
+  @override
+  String get tooltipVoiceAssistant => 'वॉइस असिस्टेंट';
+
+  @override
+  String get voiceParseAndGo => 'पार्स करके जाएँ';
 }

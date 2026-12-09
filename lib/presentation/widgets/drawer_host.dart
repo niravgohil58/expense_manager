@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Exposes [openDrawer] to descendants below [BottomNavShell]'s inner [Scaffold],
 /// which owns the [Drawer]. Nested child [Scaffold]s must not call [Scaffold.openDrawer].
 class DrawerHost extends InheritedWidget {
@@ -22,7 +24,7 @@ class DrawerHost extends InheritedWidget {
   static Widget menuButton(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.menu_rounded),
-      tooltip: 'Menu',
+      tooltip: AppLocalizations.of(context)!.tooltipMenu,
       onPressed: () => open(context),
     );
   }
