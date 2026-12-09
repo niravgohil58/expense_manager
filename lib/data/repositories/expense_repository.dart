@@ -104,8 +104,24 @@ class ExpenseRepository {
     }
   }
 
+  /// Whether at least one expense exists, ignoring any list filters.
+  Future<bool> hasAnyExpenses() async {
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT EXISTS(SELECT 1 FROM $_expenseTable) AS present',
+    );
+    return rows.first['present'] == 1;
+  }
+
   /// Expenses matching [filters] (search, dates, category, account, sort).
-  Future<List<Expense>> getExpensesFiltered(ExpenseFilters filters) async {
+  ///
+  /// With [limit] only that many rows are returned, starting at [offset].
+  /// Ties in the sort key are broken by id, so pages never overlap or skip.
+  Future<List<Expense>> getExpensesFiltered(
+    ExpenseFilters filters, {
+    int? limit,
+    int offset = 0,
+  }) async {
     final db = await _dbHelper.database;
 
     final buffer = StringBuffer('''
@@ -152,7 +168,13 @@ class ExpenseRepository {
       args.add(pattern);
     }
 
-    buffer.write(' ORDER BY ${_orderByClause(filters.sort)}');
+    buffer.write(' ORDER BY ${_orderByClause(filters.sort)}, e.id');
+    if (limit != null) {
+      buffer.write(' LIMIT ? OFFSET ?');
+      args
+        ..add(limit)
+        ..add(offset);
+    }
 
     final results = await db.rawQuery(buffer.toString(), args);
     return results.map((map) => Expense.fromMap(map)).toList();

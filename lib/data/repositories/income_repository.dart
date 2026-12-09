@@ -40,8 +40,34 @@ class IncomeRepository {
     }
   }
 
+  /// Whether at least one income exists, ignoring any list filters.
+  Future<bool> hasAnyIncomes() async {
+    final db = await _databaseHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT EXISTS(SELECT 1 FROM $_incomeTable) AS present',
+    );
+    return rows.first['present'] == 1;
+  }
+
+  /// Distinct category labels used by any income, case-insensitively sorted.
+  Future<List<String>> getDistinctCategories() async {
+    final db = await _databaseHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT DISTINCT category FROM $_incomeTable '
+      'ORDER BY category COLLATE NOCASE',
+    );
+    return [for (final row in rows) row['category'] as String];
+  }
+
   /// Incomes matching [filters] (search, dates, category label, account, sort).
-  Future<List<Income>> getIncomesFiltered(IncomeFilters filters) async {
+  ///
+  /// With [limit] only that many rows are returned, starting at [offset].
+  /// Ties in the sort key are broken by id, so pages never overlap or skip.
+  Future<List<Income>> getIncomesFiltered(
+    IncomeFilters filters, {
+    int? limit,
+    int offset = 0,
+  }) async {
     final db = await _databaseHelper.database;
 
     final buffer = StringBuffer('''
@@ -80,7 +106,13 @@ class IncomeRepository {
       args.add(pattern);
     }
 
-    buffer.write(' ORDER BY ${_orderByClause(filters.sort)}');
+    buffer.write(' ORDER BY ${_orderByClause(filters.sort)}, id');
+    if (limit != null) {
+      buffer.write(' LIMIT ? OFFSET ?');
+      args
+        ..add(limit)
+        ..add(offset);
+    }
 
     final results = await db.rawQuery(buffer.toString(), args);
     return results.map((map) => Income.fromMap(map)).toList();

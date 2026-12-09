@@ -4,18 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/text_styles.dart';
 import '../../../core/localization/l10n_helpers.dart';
-import '../../../data/models/income_model.dart';
 import '../../../data/query/income_filters.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../providers/account_provider.dart';
 import '../../providers/income_provider.dart';
 import 'filter_sheet_common.dart';
-
-List<String> _distinctIncomeCategoryLabels(List<Income> incomes) {
-  final labels = incomes.map((e) => e.category).toSet().toList();
-  labels.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-  return labels;
-}
 
 String? _dropdownCategoryLabel(String? label, List<String> distinct) {
   if (label == null || label.isEmpty) return null;
@@ -36,9 +29,7 @@ Future<FilterSheetResult<IncomeFilters>?> showIncomeFiltersSheet(
   final accountProvider = context.read<AccountProvider>();
 
   IncomeFilters draft = incomeProvider.incomeFilters;
-  final distinctCategories = _distinctIncomeCategoryLabels(
-    incomeProvider.incomes,
-  );
+  final distinctCategories = incomeProvider.incomeCategories;
 
   return showModalBottomSheet<FilterSheetResult<IncomeFilters>>(
     context: context,

@@ -20,6 +20,7 @@ import '../widgets/ads/native_ad_list_tile.dart';
 import '../widgets/drawer_host.dart';
 import '../widgets/list_filters/expense_filters_sheet.dart';
 import '../widgets/list_filters/expense_list_cards.dart';
+import '../widgets/load_more_footer.dart';
 
 
 /// Expense list with search, filters, and sort (Phase C).
@@ -161,7 +162,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
         top: false,
         child: Consumer2<ExpenseProvider, AdsController>(
         builder: (context, provider, ads, _) {
-          if (provider.isLoading && provider.expenses.isEmpty) {
+          if (provider.isLoading && provider.expensesForList.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -173,6 +174,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
               ads.snapshot.showNative && list.length > insertAfter;
           final nativeSlotIndex = insertNative ? insertAfter : -1;
           final extraItems = insertNative ? 1 : 0;
+          final footerIndex = list.length + extraItems;
 
           return Column(
             children: [
@@ -271,8 +273,16 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                           padding: DesignConstants.screenPadding.copyWith(
                             top: 0,
                           ),
-                          itemCount: list.length + extraItems,
+                          itemCount:
+                              footerIndex + (provider.hasMoreExpenses ? 1 : 0),
                           itemBuilder: (context, index) {
+                            if (index == footerIndex) {
+                              return LoadMoreFooter(
+                                key: ValueKey<int>(list.length),
+                                onVisible: () =>
+                                    unawaited(provider.loadMoreExpenses()),
+                              );
+                            }
                             if (insertNative && index == nativeSlotIndex) {
                               return const NativeAdListTile();
                             }
@@ -350,7 +360,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
     ExpenseProvider provider,
     bool hasFilters,
   ) {
-    if (provider.expenses.isEmpty) {
+    if (!provider.hasAnyExpenses) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
@@ -14,24 +15,44 @@ class IncomeProvider extends ChangeNotifier {
   final IncomeRepository _repository;
   final AccountProvider _accountProvider;
 
+  /// Rows fetched per page of the income list.
+  final int pageSize;
+
   IncomeProvider({
     IncomeRepository? repository,
     required AccountProvider accountProvider,
+    this.pageSize = 50,
   })  : _repository = repository ?? IncomeRepository(),
         _accountProvider = accountProvider;
 
-  List<Income> _incomes = [];
-  /// Rows matching [IncomeFilters] for the Income tab list only.
+  /// The loaded pages of incomes matching [IncomeFilters]; more are fetched
+  /// on demand by [loadMoreIncomes].
   List<Income> _incomesForList = [];
+  bool _hasMoreIncomes = false;
+  bool _isLoadingMore = false;
+  bool _hasAnyIncomes = false;
+  List<String> _incomeCategories = const [];
+
+  /// Bumped on every reload so a slow older query cannot overwrite a newer one.
+  int _listGeneration = 0;
   bool _isLoading = false;
   String? _error;
   IncomeFilters _incomeListFilters = IncomeFilters.none;
 
-  /// Full snapshot (month totals, distinct categories for filters).
-  List<Income> get incomes => _incomes;
-
-  /// Filtered view for [IncomeListScreen].
+  /// The incomes loaded so far for [IncomeListScreen], filtered and sorted.
   List<Income> get incomesForList => _incomesForList;
+
+  /// Whether more pages are waiting behind [incomesForList].
+  bool get hasMoreIncomes => _hasMoreIncomes;
+
+  /// Whether a further page is currently being fetched.
+  bool get isLoadingMoreIncomes => _isLoadingMore;
+
+  /// Whether any income exists at all, ignoring list filters.
+  bool get hasAnyIncomes => _hasAnyIncomes;
+
+  /// Every category label used by an income (for the filter sheet).
+  List<String> get incomeCategories => _incomeCategories;
 
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -87,8 +108,7 @@ class IncomeProvider extends ChangeNotifier {
   Future<void> setIncomeFilters(IncomeFilters filters) async {
     _incomeListFilters = filters;
     try {
-      _incomesForList =
-          await _repository.getIncomesFiltered(_incomeListFilters);
+      await _reloadIncomeListQuery(reset: true);
     } catch (e) {
       _error = 'Failed to filter incomes: $e';
     }
@@ -99,9 +119,44 @@ class IncomeProvider extends ChangeNotifier {
     await setIncomeFilters(IncomeFilters.none);
   }
 
-  Future<void> _reloadIncomeListQuery() async {
-    _incomesForList =
-        await _repository.getIncomesFiltered(_incomeListFilters);
+  /// Re-runs the list query for the current filters.
+  ///
+  /// Keeps as many rows as are already loaded (at least one page) so a refresh
+  /// after an edit does not collapse the list; [reset] starts from page one.
+  Future<void> _reloadIncomeListQuery({bool reset = false}) async {
+    final generation = ++_listGeneration;
+    final want = reset ? pageSize : max(pageSize, _incomesForList.length);
+    // One extra row tells whether another page exists.
+    final rows = await _repository.getIncomesFiltered(
+      _incomeListFilters,
+      limit: want + 1,
+    );
+    if (generation != _listGeneration) return;
+    _hasMoreIncomes = rows.length > want;
+    _incomesForList = rows.length > want ? rows.sublist(0, want) : rows;
+  }
+
+  /// Appends the next page of [incomesForList], if there is one.
+  Future<void> loadMoreIncomes() async {
+    if (!_hasMoreIncomes || _isLoadingMore) return;
+    _isLoadingMore = true;
+    final generation = _listGeneration;
+    try {
+      final rows = await _repository.getIncomesFiltered(
+        _incomeListFilters,
+        limit: pageSize + 1,
+        offset: _incomesForList.length,
+      );
+      // Filters or data changed while this page was loading: drop it.
+      if (generation != _listGeneration) return;
+      _hasMoreIncomes = rows.length > pageSize;
+      _incomesForList = [..._incomesForList, ...rows.take(pageSize)];
+    } catch (e) {
+      _error = 'Failed to load more incomes: $e';
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
   }
 
   Future<void> loadIncomes({bool showLoading = true}) async {
@@ -114,8 +169,8 @@ class IncomeProvider extends ChangeNotifier {
     }
 
     try {
-      _incomes = await _repository.getAllIncomes();
-      _incomes.sort((a, b) => b.date.compareTo(a.date));
+      _hasAnyIncomes = await _repository.hasAnyIncomes();
+      _incomeCategories = await _repository.getDistinctCategories();
       await _reloadIncomeListQuery();
       await _reloadMonthTotal();
     } catch (e) {

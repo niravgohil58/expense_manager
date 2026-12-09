@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/foundation.dart' hide Category;
 
@@ -23,34 +24,46 @@ class ExpenseProvider extends ChangeNotifier {
     ExpenseRepository? repository,
     required AccountProvider accountProvider,
     this.appPreferences,
+    this.pageSize = 50,
   })  : _repository = repository ?? ExpenseRepository(),
         _accountProvider = accountProvider;
 
   final AppPreferences? appPreferences;
 
-  List<Expense> _expenses = [];
-  /// Rows matching [ExpenseFilters] for the Expenses tab list only.
+  /// Rows fetched per page of the expense list.
+  final int pageSize;
+
+  /// The loaded pages of expenses matching [ExpenseFilters]; more are
+  /// fetched on demand by [loadMoreExpenses].
   List<Expense> _expensesForList = [];
+  bool _hasMoreExpenses = false;
+  bool _isLoadingMore = false;
+  bool _hasAnyExpenses = false;
+
+  /// Bumped on every reload so a slow older query cannot overwrite a newer one.
+  int _listGeneration = 0;
   List<Transfer> _transfers = [];
   bool _isLoading = false;
   String? _error;
   ExpenseFilters _expenseListFilters = ExpenseFilters.none;
 
   // Getters
-  /// Full DB snapshot (home totals, edit/delete lookups).
-  List<Expense> get expenses => _expenses;
-
-  /// Filtered view for [ExpenseListScreen].
+  /// The expenses loaded so far for [ExpenseListScreen], filtered and sorted.
   List<Expense> get expensesForList => _expensesForList;
+
+  /// Whether more pages are waiting behind [expensesForList].
+  bool get hasMoreExpenses => _hasMoreExpenses;
+
+  /// Whether a further page is currently being fetched.
+  bool get isLoadingMoreExpenses => _isLoadingMore;
+
+  /// Whether any expense exists at all, ignoring list filters.
+  bool get hasAnyExpenses => _hasAnyExpenses;
 
   List<Transfer> get transfers => _transfers;
   bool get isLoading => _isLoading;
   String? get error => _error;
   ExpenseFilters get expenseFilters => _expenseListFilters;
-
-  /// Get recent expenses (last 10)
-  List<Expense> get recentExpenses =>
-      _expenses.take(10).toList();
 
   double _currentMonthTotal = 0;
 
@@ -91,8 +104,7 @@ class ExpenseProvider extends ChangeNotifier {
   Future<void> setExpenseFilters(ExpenseFilters filters) async {
     _expenseListFilters = filters;
     try {
-      _expensesForList =
-          await _repository.getExpensesFiltered(_expenseListFilters);
+      await _reloadExpenseListQuery(reset: true);
     } catch (e) {
       _error = 'Failed to filter expenses: $e';
     }
@@ -104,12 +116,47 @@ class ExpenseProvider extends ChangeNotifier {
     await setExpenseFilters(ExpenseFilters.none);
   }
 
-  Future<void> _reloadExpenseListQuery() async {
-    _expensesForList =
-        await _repository.getExpensesFiltered(_expenseListFilters);
+  /// Re-runs the list query for the current filters.
+  ///
+  /// Keeps as many rows as are already loaded (at least one page) so a refresh
+  /// after an edit does not collapse the list; [reset] starts from page one.
+  Future<void> _reloadExpenseListQuery({bool reset = false}) async {
+    final generation = ++_listGeneration;
+    final want = reset ? pageSize : max(pageSize, _expensesForList.length);
+    // One extra row tells whether another page exists.
+    final rows = await _repository.getExpensesFiltered(
+      _expenseListFilters,
+      limit: want + 1,
+    );
+    if (generation != _listGeneration) return;
+    _hasMoreExpenses = rows.length > want;
+    _expensesForList = rows.length > want ? rows.sublist(0, want) : rows;
   }
 
-  /// Load all expenses
+  /// Appends the next page of [expensesForList], if there is one.
+  Future<void> loadMoreExpenses() async {
+    if (!_hasMoreExpenses || _isLoadingMore) return;
+    _isLoadingMore = true;
+    final generation = _listGeneration;
+    try {
+      final rows = await _repository.getExpensesFiltered(
+        _expenseListFilters,
+        limit: pageSize + 1,
+        offset: _expensesForList.length,
+      );
+      // Filters or data changed while this page was loading: drop it.
+      if (generation != _listGeneration) return;
+      _hasMoreExpenses = rows.length > pageSize;
+      _expensesForList = [..._expensesForList, ...rows.take(pageSize)];
+    } catch (e) {
+      _error = 'Failed to load more expenses: $e';
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
+  }
+
+  /// Reloads the expense list (first page, or as many rows as are loaded).
   Future<void> loadExpenses({bool showLoading = true}) async {
     if (showLoading) {
       _isLoading = true;
@@ -120,7 +167,7 @@ class ExpenseProvider extends ChangeNotifier {
     }
 
     try {
-      _expenses = await _repository.getAllExpenses();
+      _hasAnyExpenses = await _repository.hasAnyExpenses();
       await _reloadExpenseListQuery();
       await _reloadMonthTotal();
     } catch (e) {

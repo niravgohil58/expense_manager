@@ -19,6 +19,7 @@ import '../widgets/ads/native_ad_list_tile.dart';
 import '../widgets/drawer_host.dart';
 import '../widgets/list_filters/income_filters_sheet.dart';
 import '../widgets/list_filters/income_list_cards.dart';
+import '../widgets/load_more_footer.dart';
 
 
 /// Income list with search, filters, and sort (Phase D).
@@ -156,7 +157,7 @@ class _IncomeListScreenState extends State<IncomeListScreen> {
         top: false,
         child: Consumer2<IncomeProvider, AdsController>(
         builder: (context, provider, ads, _) {
-          if (provider.isLoading && provider.incomes.isEmpty) {
+          if (provider.isLoading && provider.incomesForList.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -168,6 +169,7 @@ class _IncomeListScreenState extends State<IncomeListScreen> {
               ads.snapshot.showNative && list.length > insertAfter;
           final nativeSlotIndex = insertNative ? insertAfter : -1;
           final extraItems = insertNative ? 1 : 0;
+          final footerIndex = list.length + extraItems;
 
           return Column(
             children: [
@@ -266,8 +268,16 @@ class _IncomeListScreenState extends State<IncomeListScreen> {
                           padding: DesignConstants.screenPadding.copyWith(
                             top: 0,
                           ),
-                          itemCount: list.length + extraItems,
+                          itemCount:
+                              footerIndex + (provider.hasMoreIncomes ? 1 : 0),
                           itemBuilder: (context, index) {
+                            if (index == footerIndex) {
+                              return LoadMoreFooter(
+                                key: ValueKey<int>(list.length),
+                                onVisible: () =>
+                                    unawaited(provider.loadMoreIncomes()),
+                              );
+                            }
                             if (insertNative && index == nativeSlotIndex) {
                               return const NativeAdListTile();
                             }
@@ -347,7 +357,7 @@ class _IncomeListScreenState extends State<IncomeListScreen> {
     IncomeProvider provider,
     bool hasFilters,
   ) {
-    if (provider.incomes.isEmpty) {
+    if (!provider.hasAnyIncomes) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
