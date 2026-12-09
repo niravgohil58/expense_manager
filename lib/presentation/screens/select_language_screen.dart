@@ -8,6 +8,26 @@ import '../../core/constants/text_styles.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/settings_provider.dart';
 
+/// Every language the app can be switched to; must match the generated locales.
+const List<Map<String, String>> appLanguageOptions = [
+  {'code': 'en', 'name': 'English', 'native': 'English', 'flag': '🇺🇸'},
+  {'code': 'hi', 'name': 'Hindi', 'native': 'हिन्दी', 'flag': '🇮🇳'},
+  {'code': 'gu', 'name': 'Gujarati', 'native': 'ગુજરાતી', 'flag': '🇮🇳'},
+  {'code': 'mr', 'name': 'Marathi', 'native': 'मराठी', 'flag': '🇮🇳'},
+  {'code': 'ta', 'name': 'Tamil', 'native': 'தமிழ்', 'flag': '🇮🇳'},
+  {'code': 'te', 'name': 'Telugu', 'native': 'తెలుగు', 'flag': '🇮🇳'},
+  {'code': 'es', 'name': 'Spanish', 'native': 'Español', 'flag': '🇪🇸'},
+  {'code': 'pt', 'name': 'Portuguese', 'native': 'Português', 'flag': '🇧🇷'},
+  {
+    'code': 'id',
+    'name': 'Indonesian',
+    'native': 'Bahasa Indonesia',
+    'flag': '🇮🇩',
+  },
+  {'code': 'de', 'name': 'German', 'native': 'Deutsch', 'flag': '🇩🇪'},
+  {'code': 'fr', 'name': 'French', 'native': 'Français', 'flag': '🇫🇷'},
+];
+
 class SelectLanguageScreen extends StatefulWidget {
   final bool isFirstTime;
 
@@ -19,25 +39,6 @@ class SelectLanguageScreen extends StatefulWidget {
 
 class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
   String? _selectedLanguageCode;
-
-  final List<Map<String, String>> _languages = const [
-    {'code': 'en', 'name': 'English', 'native': 'English', 'flag': '🇺🇸'},
-    {'code': 'hi', 'name': 'Hindi', 'native': 'हिन्दी', 'flag': '🇮🇳'},
-    {'code': 'gu', 'name': 'Gujarati', 'native': 'ગુજરાતી', 'flag': '🇮🇳'},
-    {'code': 'mr', 'name': 'Marathi', 'native': 'मराठी', 'flag': '🇮🇳'},
-    {'code': 'ta', 'name': 'Tamil', 'native': 'தமிழ்', 'flag': '🇮🇳'},
-    {'code': 'te', 'name': 'Telugu', 'native': 'తెలుగు', 'flag': '🇮🇳'},
-    {'code': 'es', 'name': 'Spanish', 'native': 'Español', 'flag': '🇪🇸'},
-    {'code': 'pt', 'name': 'Portuguese', 'native': 'Português', 'flag': '🇧🇷'},
-    {
-      'code': 'id',
-      'name': 'Indonesian',
-      'native': 'Bahasa Indonesia',
-      'flag': '🇮🇩',
-    },
-    {'code': 'de', 'name': 'German', 'native': 'Deutsch', 'flag': '🇩🇪'},
-    {'code': 'fr', 'name': 'French', 'native': 'Français', 'flag': '🇫🇷'},
-  ];
 
   @override
   void initState() {
@@ -128,11 +129,11 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
                   horizontal: DesignConstants.spacingMd,
                   vertical: DesignConstants.spacingSm,
                 ),
-                itemCount: _languages.length,
+                itemCount: appLanguageOptions.length,
                 separatorBuilder: (_, __) =>
                     const SizedBox(height: DesignConstants.spacingXs),
                 itemBuilder: (context, index) {
-                  final lang = _languages[index];
+                  final lang = appLanguageOptions[index];
                   final code = lang['code']!;
                   final isSelected = _selectedLanguageCode == code;
 

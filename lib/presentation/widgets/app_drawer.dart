@@ -28,7 +28,7 @@ class AppDrawer extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     final balanceFormat = AppCurrencyFormat(
       settings.currencyCode,
-    ).formatter(decimalDigits: 0);
+    ).formatter();
     final accounts = context.watch<AccountProvider>();
 
     void push(String path) {

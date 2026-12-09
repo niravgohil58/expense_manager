@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -37,6 +39,17 @@ class CsvExportService {
     return '$value';
   }
 
+  /// The CSV is for people, so show the category name rather than its id.
+  /// An id with no matching category (deleted) is kept as-is.
+  @visibleForTesting
+  static List<Map<String, dynamic>> withCategoryNames(
+    List<Map<String, dynamic>> rows,
+    Map<String, String> names,
+  ) => [
+    for (final row in rows)
+      {...row, 'category': names[row['category']] ?? row['category']},
+  ];
+
   Future<String> _writeCsv({
     required String filePrefix,
     required String table,
@@ -44,8 +57,10 @@ class CsvExportService {
     required List<Map<String, dynamic>> rows,
   }) async {
     final docs = await getApplicationDocumentsDirectory();
-    final stamp =
-        DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
+    final stamp = DateTime.now().toIso8601String().replaceAll(
+      RegExp(r'[:.]'),
+      '-',
+    );
     final path = p.join(docs.path, '${filePrefix}_$stamp.csv');
     final sb = StringBuffer();
     sb.writeln(headers.map(csvEscape).join(','));
@@ -62,8 +77,15 @@ class CsvExportService {
   Future<(String, String, String)> exportToDocumentsFiles() async {
     final db = await _db.database;
     final accounts = await db.query('accounts');
-    final expenses = await db.query('expenses');
-    final incomes = await db.query('incomes');
+    final categoryNames = {
+      for (final c in await db.query('categories'))
+        c['id'] as String: c['name'] as String,
+    };
+    final expenses = withCategoryNames(
+      await db.query('expenses'),
+      categoryNames,
+    );
+    final incomes = withCategoryNames(await db.query('incomes'), categoryNames);
 
     final accountsPath = await _writeCsv(
       filePrefix: 'expense_manager_accounts',

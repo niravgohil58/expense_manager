@@ -90,22 +90,26 @@ Future<void> main() async {
 
   final purchaseService = PurchaseService(appPreferences: appPreferences);
 
-  runApp(MyApp(
-    dependencies: dependencies,
-    appPreferences: appPreferences,
-    authProvider: authProvider,
-    adsController: adsController,
-    purchaseService: purchaseService,
-  ));
+  runApp(
+    MyApp(
+      dependencies: dependencies,
+      appPreferences: appPreferences,
+      authProvider: authProvider,
+      adsController: adsController,
+      purchaseService: purchaseService,
+    ),
+  );
 
   // Network- and plugin-bound setup runs after the first frame so a slow
   // connection can never hold the app on the splash screen.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(_initAfterFirstFrame(
-      appPreferences: appPreferences,
-      adsController: adsController,
-      purchaseService: purchaseService,
-    ));
+    unawaited(
+      _initAfterFirstFrame(
+        appPreferences: appPreferences,
+        adsController: adsController,
+        purchaseService: purchaseService,
+      ),
+    );
   });
 }
 
@@ -117,8 +121,9 @@ Future<void> _initAfterFirstFrame({
   if (Platform.isAndroid || Platform.isIOS) {
     try {
       await LocalNotificationService.instance.initialize();
-      await LocalNotificationService.instance
-          .rescheduleAllFromPrefs(appPreferences);
+      await LocalNotificationService.instance.rescheduleAllFromPrefs(
+        appPreferences,
+      );
     } catch (e, st) {
       CrashReporter.recordNonFatal(e, st, reason: 'notifications init');
     }
@@ -131,7 +136,8 @@ Future<void> _initAfterFirstFrame({
   }
 
   // Re-check after purchase init: a restored purchase may have just landed.
-  final runAdsBootstrap = adsController.isSupported &&
+  final runAdsBootstrap =
+      adsController.isSupported &&
       firebaseAuthSupportedPlatform &&
       !appPreferences.adsRemoved;
   debugPrint('[ExpenseAds] startup: runAdsBootstrap=$runAdsBootstrap');
@@ -204,8 +210,10 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
-  late final GoRouter _router =
-      AppRouter.create(widget.appPreferences, widget.authProvider);
+  late final GoRouter _router = AppRouter.create(
+    widget.appPreferences,
+    widget.authProvider,
+  );
 
   bool _wasPermissionGranted = false;
 
@@ -237,12 +245,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   Future<void> _onAppResumed() async {
     if (!Platform.isAndroid && !Platform.isIOS) return;
-    
+
     final isGranted = await Permission.notification.isGranted;
     // If it changed from not granted -> granted (e.g. user toggled in settings)
     if (isGranted && !_wasPermissionGranted) {
-      debugPrint('[MyApp] Notification permission newly granted on resume. Rescheduling...');
-      await LocalNotificationService.instance.rescheduleAllFromPrefs(widget.appPreferences);
+      debugPrint(
+        '[MyApp] Notification permission newly granted on resume. Rescheduling...',
+      );
+      await LocalNotificationService.instance.rescheduleAllFromPrefs(
+        widget.appPreferences,
+      );
     }
     _wasPermissionGranted = isGranted;
   }
@@ -320,27 +332,36 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             fit: StackFit.expand,
             alignment: Alignment.center,
             children: [
-              AdsLifecycleWrapper(
-                router: _router,
-                child: MaterialApp.router(
-                  title: 'Expense Manager',
-                  debugShowCheckedModeBanner: false,
-                  themeMode: settings.themeMode,
-                  locale: settings.locale,
-                  theme: buildLightTheme(),
-                  darkTheme: buildDarkTheme(),
-                  localizationsDelegates: AppLocalizations.localizationsDelegates,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  localeResolutionCallback: (locale, supportedLocales) {
-                    if (locale == null) return supportedLocales.first;
-                    for (final supported in supportedLocales) {
-                      if (supported.languageCode == locale.languageCode) {
-                        return supported;
-                      }
-                    }
-                    return supportedLocales.first;
-                  },
-                  routerConfig: _router,
+              // While locked, the app underneath must not be reachable by
+              // screen readers or keyboard/switch focus.
+              ExcludeSemantics(
+                excluding: lock.needsLockOverlay,
+                child: ExcludeFocus(
+                  excluding: lock.needsLockOverlay,
+                  child: AdsLifecycleWrapper(
+                    router: _router,
+                    child: MaterialApp.router(
+                      title: 'Expense Manager',
+                      debugShowCheckedModeBanner: false,
+                      themeMode: settings.themeMode,
+                      locale: settings.locale,
+                      theme: buildLightTheme(),
+                      darkTheme: buildDarkTheme(),
+                      localizationsDelegates:
+                          AppLocalizations.localizationsDelegates,
+                      supportedLocales: AppLocalizations.supportedLocales,
+                      localeResolutionCallback: (locale, supportedLocales) {
+                        if (locale == null) return supportedLocales.first;
+                        for (final supported in supportedLocales) {
+                          if (supported.languageCode == locale.languageCode) {
+                            return supported;
+                          }
+                        }
+                        return supportedLocales.first;
+                      },
+                      routerConfig: _router,
+                    ),
+                  ),
                 ),
               ),
               if (lock.needsLockOverlay)

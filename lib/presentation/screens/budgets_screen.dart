@@ -58,7 +58,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     for (final c in cats.enabledCategories) {
       _controllers.putIfAbsent(c.id, () => TextEditingController());
       final lim = budget.limits[c.id];
-      _controllers[c.id]!.text = lim != null && lim > 0 ? lim.toStringAsFixed(0) : '';
+      _controllers[c.id]!.text = lim != null && lim > 0 ? (lim == lim.roundToDouble() ? lim.toStringAsFixed(0) : lim.toStringAsFixed(2)) : '';
     }
   }
 

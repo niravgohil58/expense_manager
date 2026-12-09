@@ -290,7 +290,7 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final currencyCode = context.watch<SettingsProvider>().currencyCode;
     final formatter =
-        AppCurrencyFormat(currencyCode).formatter(decimalDigits: 0);
+        AppCurrencyFormat(currencyCode).formatter();
 
     return Container(
       padding: DesignConstants.paddingMd,
@@ -350,7 +350,7 @@ class _UdharCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final currencyCode = context.watch<SettingsProvider>().currencyCode;
     final formatter =
-        AppCurrencyFormat(currencyCode).formatter(decimalDigits: 0);
+        AppCurrencyFormat(currencyCode).formatter();
     final dateFormatter = DateFormat('dd MMM yyyy');
     final isDena = udhar.type == UdharType.dena;
     final color = isDena ? AppColors.udharDena : AppColors.udharLena;

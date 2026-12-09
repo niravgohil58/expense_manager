@@ -150,7 +150,7 @@ class _ReportScreenState extends State<ReportScreen> {
   Widget build(BuildContext context) {
     final currencyCode = context.watch<SettingsProvider>().currencyCode;
     final formatter =
-        AppCurrencyFormat(currencyCode).formatter(decimalDigits: 0);
+        AppCurrencyFormat(currencyCode).formatter();
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,

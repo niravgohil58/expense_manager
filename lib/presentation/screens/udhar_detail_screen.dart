@@ -57,7 +57,7 @@ class _UdharDetailScreenState extends State<UdharDetailScreen> {
         .id;
 
     final cc = context.read<SettingsProvider>().currencyCode;
-    final pendFmt = AppCurrencyFormat(cc).formatter(decimalDigits: 0);
+    final pendFmt = AppCurrencyFormat(cc).formatter();
     final prefix = AppCurrencyFormat(cc).prefix;
 
     showDialog(
@@ -143,7 +143,7 @@ class _UdharDetailScreenState extends State<UdharDetailScreen> {
   Widget build(BuildContext context) {
     final currencyCode = context.watch<SettingsProvider>().currencyCode;
     final formatter =
-        AppCurrencyFormat(currencyCode).formatter(decimalDigits: 0);
+        AppCurrencyFormat(currencyCode).formatter();
     final dateFormatter = DateFormat('dd MMM yyyy');
 
     return Scaffold(

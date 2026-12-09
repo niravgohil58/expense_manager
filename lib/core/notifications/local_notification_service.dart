@@ -362,9 +362,9 @@ class LocalNotificationService {
       id: id,
       title: 'Budget exceeded! ⚠️',
       body:
-          "You've spent $currencyPrefix${spent.toStringAsFixed(0)} on $categoryName "
-          '— $currencyPrefix${over.toStringAsFixed(0)} over your '
-          '$currencyPrefix${limit.toStringAsFixed(0)} budget.',
+          "You've spent $currencyPrefix${spent.toStringAsFixed(2)} on $categoryName "
+          '— $currencyPrefix${over.toStringAsFixed(2)} over your '
+          '$currencyPrefix${limit.toStringAsFixed(2)} budget.',
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           NotificationConstants.budgetChannelId,
