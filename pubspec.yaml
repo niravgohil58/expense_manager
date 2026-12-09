@@ -80,6 +80,7 @@ dependencies:
   speech_to_text: ^7.4.0
   firebase_crashlytics: ^4.3.10
   flutter_markdown_plus: ^1.0.12
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

@@ -13,9 +13,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Privacy Policy'), findsWidgets);
-    // Section 1.3 is below the fold of the lazily built list.
+    // Section 2.3 is below the fold of the lazily built list.
     final crashReports = find.textContaining(
-      'Crash reports (Firebase Crashlytics)',
+      '2.3 Crash reports',
       findRichText: true,
     );
     await tester.scrollUntilVisible(
@@ -24,6 +24,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(crashReports, findsOneWidget);
+    expect(find.textContaining('{{', findRichText: true), findsNothing);
     expect(find.textContaining('(Optional)', findRichText: true), findsNothing);
   });
 }

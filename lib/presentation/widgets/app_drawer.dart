@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/design_constants.dart';
 import '../../core/formatting/app_currency.dart';
+import '../../core/legal/legal_documents.dart';
 import '../../core/services/app_update_service.dart';
 import '../../core/services/rate_app_service.dart';
 import '../../l10n/app_localizations.dart';
@@ -34,6 +36,11 @@ class AppDrawer extends StatelessWidget {
       context.push(path);
     }
 
+    void openLegal(LegalDocument doc) {
+      Navigator.pop(context);
+      unawaited(openLegalDocument(context, doc));
+    }
+
     final headerBg = Color.alphaBlend(
       scheme.primary.withValues(alpha: 0.08),
       scheme.surface,
@@ -57,9 +64,7 @@ class AppDrawer extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: scheme.primary.withValues(
-                          alpha: 0.18,
-                        ),
+                        backgroundColor: scheme.primary.withValues(alpha: 0.18),
                         child: Icon(
                           Icons.account_balance_wallet_rounded,
                           color: scheme.primary,
@@ -85,19 +90,19 @@ class AppDrawer extends StatelessWidget {
                   Text(
                     l10n.drawerTotalBalanceLabel,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0.2,
-                        ),
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     balanceFormat.format(accounts.totalBalance),
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onSurface,
-                          height: 1.15,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: scheme.onSurface,
+                      height: 1.15,
+                    ),
                   ),
                   Consumer<AuthProvider>(
                     builder: (context, auth, _) {
@@ -110,10 +115,8 @@ class AppDrawer extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 10),
                         child: Text(
                           email,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -126,11 +129,14 @@ class AppDrawer extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(
-                vertical: DesignConstants.spacingSm,
-              ).copyWith(
-                bottom: DesignConstants.spacingSm + MediaQuery.paddingOf(context).bottom,
-              ),
+              padding:
+                  const EdgeInsets.symmetric(
+                    vertical: DesignConstants.spacingSm,
+                  ).copyWith(
+                    bottom:
+                        DesignConstants.spacingSm +
+                        MediaQuery.paddingOf(context).bottom,
+                  ),
               children: [
                 ListTile(
                   leading: const Icon(Icons.person_outline_rounded),
@@ -198,7 +204,10 @@ class AppDrawer extends StatelessWidget {
                   builder: (context, purchase, _) {
                     if (purchase.adsRemoved) return const SizedBox.shrink();
                     return ListTile(
-                      leading: const Icon(Icons.block_rounded, color: AppColors.accent),
+                      leading: const Icon(
+                        Icons.block_rounded,
+                        color: AppColors.accent,
+                      ),
                       title: Text(l10n.titleRemoveAds),
                       subtitle: Text(l10n.drawerRemoveAdsSubtitle),
                       onTap: () => push('/remove-ads'),
@@ -243,12 +252,12 @@ class AppDrawer extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.description_outlined),
                   title: Text(l10n.drawerTermsConditions),
-                  onTap: () => push('/terms'),
+                  onTap: () => openLegal(LegalDocument.terms),
                 ),
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: Text(l10n.drawerPrivacyPolicy),
-                  onTap: () => push('/privacy'),
+                  onTap: () => openLegal(LegalDocument.privacy),
                 ),
                 ListTile(
                   leading: const Icon(Icons.info_outline_rounded),
@@ -266,7 +275,10 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.star_rate_rounded, color: AppColors.accent),
+                    leading: const Icon(
+                      Icons.star_rate_rounded,
+                      color: AppColors.accent,
+                    ),
                     title: Text(l10n.drawerRateApp),
                     onTap: () {
                       Navigator.pop(context);

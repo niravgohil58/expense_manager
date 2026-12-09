@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/design_constants.dart';
+import '../../core/legal/legal_documents.dart';
 import '../../core/preferences/app_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
@@ -61,7 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
     context.go(target);
   }
 
-  Future<AccountSwitchChoice> _confirmAccountSwitch(BuildContext context) async {
+  Future<AccountSwitchChoice> _confirmAccountSwitch(
+    BuildContext context,
+  ) async {
     if (!context.mounted) return AccountSwitchChoice.cancel;
     final l10n = AppLocalizations.of(context)!;
     final choice = await showDialog<AccountSwitchChoice>(
@@ -119,9 +122,9 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loginErrorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.loginErrorGeneric)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -144,9 +147,9 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loginErrorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.loginErrorGeneric)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -169,22 +172,25 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: DesignConstants.spacingXl),
-                  Icon(Icons.account_balance_wallet_rounded,
-                      size: 64, color: scheme.primary),
+                  Icon(
+                    Icons.account_balance_wallet_rounded,
+                    size: 64,
+                    color: scheme.primary,
+                  ),
                   const SizedBox(height: DesignConstants.spacingLg),
                   Text(
                     _registerMode ? l10n.loginRegisterTitle : l10n.loginTitle,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: DesignConstants.spacingSm),
                   Text(
                     l10n.loginSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                      color: scheme.onSurfaceVariant,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: DesignConstants.spacingXl),
@@ -218,8 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
                         ),
-                        onPressed: () =>
-                            setState(() => _obscure = !_obscure),
+                        onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
                     validator: (v) {
@@ -231,7 +236,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: DesignConstants.spacingLg),
                   FilledButton(
-                    onPressed: _busy ? null : () => _submitEmailPassword(context),
+                    onPressed: _busy
+                        ? null
+                        : () => _submitEmailPassword(context),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       shape: const RoundedRectangleBorder(
@@ -293,15 +300,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       TextButton(
-                        onPressed:
-                            _busy ? null : () => context.push('/terms'),
+                        onPressed: _busy
+                            ? null
+                            : () => openLegalDocument(
+                                context,
+                                LegalDocument.terms,
+                              ),
                         child: Text(l10n.drawerTermsConditions),
                       ),
-                      Text(' · ',
-                          style: TextStyle(color: scheme.outline)),
+                      Text(' · ', style: TextStyle(color: scheme.outline)),
                       TextButton(
-                        onPressed:
-                            _busy ? null : () => context.push('/privacy'),
+                        onPressed: _busy
+                            ? null
+                            : () => openLegalDocument(
+                                context,
+                                LegalDocument.privacy,
+                              ),
                         child: Text(l10n.drawerPrivacyPolicy),
                       ),
                     ],
