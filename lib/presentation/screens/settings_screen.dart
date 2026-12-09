@@ -125,14 +125,10 @@ class SettingsScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final backupProvider = context.read<BackupProvider>();
 
-    FilePickerResult? result;
+    PlatformFile? file;
     try {
       context.read<LockProvider>().suppressLockForExternalIntent();
-      result = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        allowMultiple: false,
-        withData: true,
-      );
+      file = await FilePicker.pickFile(type: FileType.any);
     } catch (e) {
       if (context.mounted) {
         messenger.showSnackBar(
@@ -146,14 +142,15 @@ class SettingsScreen extends StatelessWidget {
       return;
     }
 
-    if (result == null || result.files.isEmpty) return;
+    if (file == null) return;
 
-    final file = result.files.single;
     String? jsonStr;
-    if (file.path != null && file.path!.isNotEmpty) {
-      jsonStr = await File(file.path!).readAsString();
-    } else if (file.bytes != null && file.bytes!.isNotEmpty) {
-      jsonStr = utf8.decode(file.bytes!);
+    final path = file.path;
+    if (path != null && path.isNotEmpty) {
+      jsonStr = await File(path).readAsString();
+    } else {
+      final bytes = await file.readAsBytes();
+      if (bytes.isNotEmpty) jsonStr = utf8.decode(bytes);
     }
 
     if (jsonStr == null || jsonStr.isEmpty) {

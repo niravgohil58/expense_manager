@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/config/google_sign_in_config.dart';
@@ -33,10 +32,10 @@ class AuthProvider extends ChangeNotifier {
     required bool firebaseAuthEnabled,
     required DatabaseHelper databaseHelper,
     required BackupService backupService,
-  })  : _prefs = prefs,
-        _firebaseAuthEnabled = firebaseAuthEnabled,
-        _db = databaseHelper,
-        _backupService = backupService {
+  }) : _prefs = prefs,
+       _firebaseAuthEnabled = firebaseAuthEnabled,
+       _db = databaseHelper,
+       _backupService = backupService {
     if (_firebaseAuthEnabled) {
       _authSub = FirebaseAuth.instance.authStateChanges().listen((_) {
         notifyListeners();
@@ -129,28 +128,25 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
-  /// Android: prefer [GoogleSignIn.serverClientId] (Web OAuth client ID) so Firebase
-  /// gets a non-null `idToken`. When [kGoogleOAuthWebClientId] is empty, the
-  /// google-services plugin's `default_web_client_id` is used on Android.
-  GoogleSignIn _googleSignIn() {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      final webId = kGoogleOAuthWebClientId.trim();
-      if (webId.isNotEmpty) {
-        return GoogleSignIn(
-          scopes: const ['email', 'profile'],
-          serverClientId: webId,
-        );
-      }
-      return GoogleSignIn(scopes: const ['email', 'profile']);
-    }
+  static Future<void>? _googleInit;
+
+  /// google_sign_in 7 is a singleton that must be initialized exactly once.
+  ///
+  /// [kGoogleOAuthWebClientId] is passed as `serverClientId` so Firebase gets a
+  /// non-null `idToken`; when empty, the google-services plugin's
+  /// `default_web_client_id` is used on Android.
+  Future<GoogleSignIn> _googleSignIn() async {
     final webId = kGoogleOAuthWebClientId.trim();
-    if (webId.isNotEmpty) {
-      return GoogleSignIn(
-        scopes: const ['email', 'profile'],
-        serverClientId: webId,
-      );
+    _googleInit ??= GoogleSignIn.instance.initialize(
+      serverClientId: webId.isEmpty ? null : webId,
+    );
+    try {
+      await _googleInit;
+    } catch (_) {
+      _googleInit = null; // allow a retry after a failed initialization
+      rethrow;
     }
-    return GoogleSignIn(scopes: const ['email', 'profile']);
+    return GoogleSignIn.instance;
   }
 
   Future<String> _androidSigningHint() async {
@@ -164,56 +160,57 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<UserCredential> signInWithGoogle() async {
-    final googleSignIn = _googleSignIn();
-    GoogleSignInAccount? account;
+    final googleSignIn = await _googleSignIn();
+    final GoogleSignInAccount account;
     try {
-      account = await googleSignIn.signIn();
-    } on PlatformException catch (e) {
-      final details = '${e.code} ${e.message ?? ''}';
-      if (e.code == 'sign_in_failed' ||
-          details.contains('10') ||
-          details.contains('DEVELOPER_ERROR')) {
-        final signingHint = await _androidSigningHint();
-        throw FirebaseAuthException(
-          code: 'google-android-config',
-          message: 'Google Sign-In failed (code 10).$signingHint '
-              'Check Play Console → Setup → App integrity → App signing key SHA-1 '
-              'is in Firebase, and Authentication → Google → Web SDK is configured.',
-        );
+      account = await googleSignIn.authenticate();
+    } on GoogleSignInException catch (e) {
+      switch (e.code) {
+        case GoogleSignInExceptionCode.canceled:
+        case GoogleSignInExceptionCode.interrupted:
+          throw FirebaseAuthException(
+            code: 'google-sign-in-aborted',
+            message: 'Google sign-in was cancelled.',
+          );
+        case GoogleSignInExceptionCode.clientConfigurationError:
+        case GoogleSignInExceptionCode.providerConfigurationError:
+          final signingHint = await _androidSigningHint();
+          throw FirebaseAuthException(
+            code: 'google-android-config',
+            message:
+                'Google Sign-In is not configured correctly.$signingHint '
+                'Check Play Console → Setup → App integrity → App signing key SHA-1 '
+                'is in Firebase, and Authentication → Google → Web SDK is configured.',
+          );
+        default:
+          throw FirebaseAuthException(
+            code: e.code.name,
+            message: e.description ?? 'Google sign-in failed.',
+          );
       }
-      throw FirebaseAuthException(
-        code: e.code,
-        message: e.message ?? 'Google sign-in failed.',
-      );
     }
-    if (account == null) {
-      throw FirebaseAuthException(
-        code: 'google-sign-in-aborted',
-        message: 'Google sign-in was cancelled.',
-      );
-    }
-    final auth = await account.authentication;
+    final auth = account.authentication;
     if (auth.idToken == null) {
       throw FirebaseAuthException(
         code: 'google-missing-id-token',
-        message: 'Google did not return an ID token (Firebase needs it). '
+        message:
+            'Google did not return an ID token (Firebase needs it). '
             'Set kGoogleOAuthWebClientId in '
             'lib/core/config/google_sign_in_config.dart to your Firebase '
             'Web client ID (Project settings → Web app). '
             'If google-services.json has empty "oauth_client", add SHA-1 and redownload.',
       );
     }
-    final credential = GoogleAuthProvider.credential(
-      accessToken: auth.accessToken,
-      idToken: auth.idToken,
-    );
+    // Firebase only needs the ID token; google_sign_in 7 hands out access
+    // tokens through a separate authorization step we do not use.
+    final credential = GoogleAuthProvider.credential(idToken: auth.idToken);
     return FirebaseAuth.instance.signInWithCredential(credential);
   }
 
   Future<void> signOut() async {
     if (!_firebaseAuthEnabled) return;
     try {
-      await _googleSignIn().signOut();
+      await (await _googleSignIn()).signOut();
     } catch (e) {
       // Not signed in with Google: nothing to sign out of.
       debugPrint('[AuthProvider] Google sign-out skipped: $e');
@@ -231,7 +228,9 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _profileService.deleteRemoteProfile(user.uid);
     } catch (e) {
-      debugPrint('[AuthProvider] remote profile delete failed (proceeding): $e');
+      debugPrint(
+        '[AuthProvider] remote profile delete failed (proceeding): $e',
+      );
     }
 
     try {
@@ -240,14 +239,16 @@ class AuthProvider extends ChangeNotifier {
       // requires-recent-login) the same user must keep their local ledger.
       await _prefs.setBoundLocalDataFirebaseUid('');
       try {
-        await _googleSignIn().signOut();
+        await (await _googleSignIn()).signOut();
       } catch (e) {
         debugPrint('[AuthProvider] Google sign-out skipped: $e');
       }
       notifyListeners();
       return true;
     } on FirebaseAuthException catch (e) {
-      debugPrint('[AuthProvider] delete account error: ${e.code} - ${e.message}');
+      debugPrint(
+        '[AuthProvider] delete account error: ${e.code} - ${e.message}',
+      );
       rethrow;
     }
   }

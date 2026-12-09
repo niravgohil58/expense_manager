@@ -1,0 +1,42 @@
+group = "dev.britannio.in_app_review"
+version = "1.0-SNAPSHOT"
+
+// Vendored copy of in_app_review 2.0.12, patched ONLY to stop applying the
+// Kotlin Gradle Plugin so it builds with AGP built-in Kotlin. Drop this
+// copy (and the dependency_overrides entry) once upstream does the same.
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+
+android {
+    namespace = "dev.britannio.in_app_review"
+
+    compileSdk = 35
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+    }
+
+    defaultConfig {
+        minSdk = 21
+    }
+
+    dependencies {
+        // Release notes: https://developer.android.com/reference/com/google/android/play/core/release-notes-in_app_reviews
+        implementation 'com.google.android.play:review:2.0.2'
+        implementation 'com.google.android.play:review-ktx:2.0.2'
+        // Release notes: https://developers.google.com/android/guides/releases
+        implementation 'com.google.android.gms:play-services-base:18.7.2'
+    }
+}
