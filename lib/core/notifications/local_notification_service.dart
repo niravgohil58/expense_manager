@@ -381,8 +381,11 @@ class LocalNotificationService {
 
   // ── Cancel helpers ───────────────────────────────────────────────────
 
+  /// Drops every scheduled reminder but leaves notifications that are already
+  /// on screen (such as a budget alert) alone: [cancelAll] would dismiss those
+  /// too, and rescheduling runs right after a budget alert is shown.
   Future<void> _cancelAllScheduled() async {
-    await _plugin.cancelAll();
+    await _plugin.cancelAllPendingNotifications();
   }
 
   /// Cancel a single notification by ID.
