@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -10,19 +12,32 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
 
+  /// Database file used instead of the default location; set only by tests.
+  static String? _pathOverride;
+
   DatabaseHelper._init();
 
+  static const String _defaultFileName = 'expense_app.db';
+
+  Future<String> _databasePath() async =>
+      _pathOverride ?? join(await getDatabasesPath(), _defaultFileName);
+
   /// Closes the cached connection and clears it; optionally deletes the DB file (tests).
+  ///
+  /// The first call points this isolate at its own temp file, so test files
+  /// running in parallel never share (or delete) one another's database.
   @visibleForTesting
   static Future<void> resetForTesting({bool deleteFile = false}) async {
     if (_database != null) {
       await _database!.close();
       _database = null;
     }
+    _pathOverride ??= join(
+      Directory.systemTemp.createTempSync('expense_db_test_').path,
+      _defaultFileName,
+    );
     if (deleteFile) {
-      final dbPath = await getDatabasesPath();
-      final path = join(dbPath, 'expense_app.db');
-      await deleteDatabase(path);
+      await deleteDatabase(_pathOverride!);
     }
   }
 
@@ -32,9 +47,7 @@ class DatabaseHelper {
       await _database!.close();
       _database = null;
     }
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'expense_app.db');
-    await deleteDatabase(path);
+    await deleteDatabase(await _databasePath());
   }
 
   /// Whether the ledger holds anything the user entered (transactions or IOUs).
@@ -61,14 +74,11 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('expense_app.db');
+    _database = await _initDB(await _databasePath());
     return _database!;
   }
 
-  Future<Database> _initDB(String fileName) async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, fileName);
-
+  Future<Database> _initDB(String path) async {
     return openDatabase(
       path,
       version: 6,
@@ -81,9 +91,7 @@ class DatabaseHelper {
   }
 
   /// Runs [action] in a single SQLite transaction.
-  Future<T> transaction<T>(
-    Future<T> Function(Transaction txn) action,
-  ) async {
+  Future<T> transaction<T>(Future<T> Function(Transaction txn) action) async {
     final db = await database;
     return db.transaction(action);
   }
@@ -104,7 +112,7 @@ class DatabaseHelper {
         )
       ''');
     }
-    
+
     if (oldVersion < 3) {
       // Categories table
       await db.execute('''
@@ -122,11 +130,41 @@ class DatabaseHelper {
       // Insert default categories
       final now = DateTime.now().toIso8601String();
       final defaultCategories = [
-        {'id': 'food', 'name': 'Food', 'iconCode': 0xe532, 'colorValue': 0xFFE57373, 'isSystem': 1}, // Icons.restaurant
-        {'id': 'travel', 'name': 'Travel', 'iconCode': 0xe1d7, 'colorValue': 0xFF64B5F6, 'isSystem': 1}, // Icons.directions_car
-        {'id': 'rent', 'name': 'Rent', 'iconCode': 0xe318, 'colorValue': 0xFF81C784, 'isSystem': 1}, // Icons.home
-        {'id': 'shopping', 'name': 'Shopping', 'iconCode': 0xe59a, 'colorValue': 0xFFBA68C8, 'isSystem': 1}, // Icons.shopping_bag
-        {'id': 'other', 'name': 'Other', 'iconCode': 0xe402, 'colorValue': 0xFF90A4AE, 'isSystem': 1}, // Icons.more_horiz
+        {
+          'id': 'food',
+          'name': 'Food',
+          'iconCode': 0xe532,
+          'colorValue': 0xFFE57373,
+          'isSystem': 1,
+        }, // Icons.restaurant
+        {
+          'id': 'travel',
+          'name': 'Travel',
+          'iconCode': 0xe1d7,
+          'colorValue': 0xFF64B5F6,
+          'isSystem': 1,
+        }, // Icons.directions_car
+        {
+          'id': 'rent',
+          'name': 'Rent',
+          'iconCode': 0xe318,
+          'colorValue': 0xFF81C784,
+          'isSystem': 1,
+        }, // Icons.home
+        {
+          'id': 'shopping',
+          'name': 'Shopping',
+          'iconCode': 0xe59a,
+          'colorValue': 0xFFBA68C8,
+          'isSystem': 1,
+        }, // Icons.shopping_bag
+        {
+          'id': 'other',
+          'name': 'Other',
+          'iconCode': 0xe402,
+          'colorValue': 0xFF90A4AE,
+          'isSystem': 1,
+        }, // Icons.more_horiz
       ];
 
       for (final cat in defaultCategories) {
@@ -246,23 +284,49 @@ class DatabaseHelper {
         createdAt TEXT NOT NULL
       )
     ''');
-    
+
     // Insert default categories
     final now = DateTime.now().toIso8601String();
     final defaultCategories = [
-      {'id': 'food', 'name': 'Food', 'iconCode': 0xe532, 'colorValue': 0xFFE57373, 'isSystem': 1},
-      {'id': 'travel', 'name': 'Travel', 'iconCode': 0xe1d7, 'colorValue': 0xFF64B5F6, 'isSystem': 1},
-      {'id': 'rent', 'name': 'Rent', 'iconCode': 0xe318, 'colorValue': 0xFF81C784, 'isSystem': 1},
-      {'id': 'shopping', 'name': 'Shopping', 'iconCode': 0xe59a, 'colorValue': 0xFFBA68C8, 'isSystem': 1},
-      {'id': 'other', 'name': 'Other', 'iconCode': 0xe402, 'colorValue': 0xFF90A4AE, 'isSystem': 1},
+      {
+        'id': 'food',
+        'name': 'Food',
+        'iconCode': 0xe532,
+        'colorValue': 0xFFE57373,
+        'isSystem': 1,
+      },
+      {
+        'id': 'travel',
+        'name': 'Travel',
+        'iconCode': 0xe1d7,
+        'colorValue': 0xFF64B5F6,
+        'isSystem': 1,
+      },
+      {
+        'id': 'rent',
+        'name': 'Rent',
+        'iconCode': 0xe318,
+        'colorValue': 0xFF81C784,
+        'isSystem': 1,
+      },
+      {
+        'id': 'shopping',
+        'name': 'Shopping',
+        'iconCode': 0xe59a,
+        'colorValue': 0xFFBA68C8,
+        'isSystem': 1,
+      },
+      {
+        'id': 'other',
+        'name': 'Other',
+        'iconCode': 0xe402,
+        'colorValue': 0xFF90A4AE,
+        'isSystem': 1,
+      },
     ];
 
     for (final cat in defaultCategories) {
-      await db.insert('categories', {
-        ...cat,
-        'isEnabled': 1,
-        'createdAt': now,
-      });
+      await db.insert('categories', {...cat, 'isEnabled': 1, 'createdAt': now});
     }
 
     // Expenses table
@@ -404,45 +468,25 @@ class DatabaseHelper {
 
   Future<Map<String, dynamic>?> queryById(String table, String id) async {
     final db = await database;
-    final results = await db.query(
-      table,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    final results = await db.query(table, where: 'id = ?', whereArgs: [id]);
     return results.isNotEmpty ? results.first : null;
   }
 
-  Future<int> update(
-    String table,
-    Map<String, dynamic> data,
-    String id,
-  ) async {
+  Future<int> update(String table, Map<String, dynamic> data, String id) async {
     final db = await database;
-    return db.update(
-      table,
-      data,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return db.update(table, data, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<int> delete(String table, String id) async {
     final db = await database;
-    return db.delete(
-      table,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return db.delete(table, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> updateAccountBalance(String accountId, double newBalance) async {
     final db = await database;
     await db.update(
       'accounts',
-      {
-        'balance': newBalance,
-        'updatedAt': DateTime.now().toIso8601String(),
-      },
+      {'balance': newBalance, 'updatedAt': DateTime.now().toIso8601String()},
       where: 'id = ?',
       whereArgs: [accountId],
     );
