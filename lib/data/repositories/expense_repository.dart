@@ -161,7 +161,7 @@ class ExpenseRepository {
     if (q != null && q.isNotEmpty) {
       final pattern = '%$q%';
       buffer.write(
-        ' AND (IFNULL(e.note, "") LIKE ? OR IFNULL(c.name, "") LIKE ? OR printf(\'%.2f\', e.amount / 100.0) LIKE ?)',
+        ' AND (IFNULL(e.note, \'\') LIKE ? OR IFNULL(c.name, \'\') LIKE ? OR printf(\'%.2f\', e.amount / 100.0) LIKE ?)',
       );
       args.add(pattern);
       args.add(pattern);

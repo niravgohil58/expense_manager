@@ -99,7 +99,7 @@ class IncomeRepository {
     if (q != null && q.isNotEmpty) {
       final pattern = '%$q%';
       buffer.write(
-        ' AND (IFNULL(note, "") LIKE ? OR IFNULL(category, "") LIKE ? OR printf(\'%.2f\', amount / 100.0) LIKE ?)',
+        ' AND (IFNULL(note, \'\') LIKE ? OR IFNULL(category, \'\') LIKE ? OR printf(\'%.2f\', amount / 100.0) LIKE ?)',
       );
       args.add(pattern);
       args.add(pattern);
