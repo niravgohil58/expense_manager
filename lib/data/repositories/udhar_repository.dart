@@ -101,17 +101,22 @@ class UdharRepository {
       ..sort((a, b) => b.date.compareTo(a.date));
   }
 
-  /// Get total pending amount for 'dena' (Aapko Milna Hai)
-  Future<double> getTotalPendingDena() async {
-    final udharList = await getUdharDena();
-    return sumMoney(udharList.map((u) => u.pendingAmount));
+  /// Total still owed for records of [type], summed by the database.
+  Future<double> _totalPending(UdharType type) async {
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT COALESCE(SUM(amount - paidAmount), 0) AS total '
+      'FROM $_udharTable WHERE type = ?',
+      [type.name],
+    );
+    return fromMinor(rows.first['total'] as num);
   }
 
+  /// Get total pending amount for 'dena' (Aapko Milna Hai)
+  Future<double> getTotalPendingDena() => _totalPending(UdharType.dena);
+
   /// Get total pending amount for 'lena' (Aapko Dena Hai)
-  Future<double> getTotalPendingLena() async {
-    final udharList = await getUdharLena();
-    return sumMoney(udharList.map((u) => u.pendingAmount));
-  }
+  Future<double> getTotalPendingLena() => _totalPending(UdharType.lena);
 
   /// Update udhar
   Future<void> updateUdhar(Udhar udhar) async {

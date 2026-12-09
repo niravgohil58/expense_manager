@@ -1,14 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' hide Category;
 
 import '../../core/errors/app_exceptions.dart';
 import '../../core/formatting/app_currency.dart';
-import '../../core/money/money.dart';
 import '../../core/notifications/local_notification_service.dart';
 import '../../core/preferences/app_preferences.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/expense_model.dart';
 import '../../data/models/transfer_model.dart';
-import '../../data/query/date_bounds.dart';
 import '../../data/query/expense_filters.dart';
 import '../../data/repositories/budget_repository.dart';
 import '../../data/repositories/expense_repository.dart';
@@ -52,17 +52,39 @@ class ExpenseProvider extends ChangeNotifier {
   List<Expense> get recentExpenses =>
       _expenses.take(10).toList();
 
-  /// Get expenses for current month
-  List<Expense> get currentMonthExpenses {
+  double _currentMonthTotal = 0;
+
+  /// First day of the month [_currentMonthTotal] was computed for.
+  DateTime? _monthTotalFor;
+  bool _monthTotalRefreshing = false;
+
+  /// Total spent this month, summed by the database on each load.
+  ///
+  /// If the calendar month rolls over while the app stays open, the next read
+  /// returns the old figure once and refreshes in the background.
+  double get currentMonthTotal {
     final now = DateTime.now();
-    return _expenses.where((e) =>
-      e.date.month == now.month && e.date.year == now.year
-    ).toList();
+    final seen = _monthTotalFor;
+    if (!_monthTotalRefreshing &&
+        (seen == null || seen.year != now.year || seen.month != now.month)) {
+      unawaited(_reloadMonthTotal().then((_) => notifyListeners()));
+    }
+    return _currentMonthTotal;
   }
 
-  /// Get total for current month
-  double get currentMonthTotal {
-    return sumMoney(currentMonthExpenses.map((e) => e.amount));
+  Future<void> _reloadMonthTotal() async {
+    _monthTotalRefreshing = true;
+    try {
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month, 1);
+      final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+      _currentMonthTotal = await _repository.getTotalExpenses(start, end);
+      _monthTotalFor = start;
+    } catch (e) {
+      debugPrint('[ExpenseProvider] month total failed: $e');
+    } finally {
+      _monthTotalRefreshing = false;
+    }
   }
 
   /// Replace expense list filters and reload list query (home/report unaffected).
@@ -100,6 +122,7 @@ class ExpenseProvider extends ChangeNotifier {
     try {
       _expenses = await _repository.getAllExpenses();
       await _reloadExpenseListQuery();
+      await _reloadMonthTotal();
     } catch (e) {
       _error = 'Failed to load expenses: $e';
     } finally {
@@ -277,17 +300,14 @@ class ExpenseProvider extends ChangeNotifier {
     return _repository.getExpensesByCategories(start, end);
   }
 
-  /// Sum loaded expenses for [categoryId] in inclusive [start]–[end] range.
-  double totalExpenseForCategoryInRange(
-    String categoryId,
-    DateTime start,
-    DateTime end,
+  /// Spent per category id in [year]/[month], summed by the database.
+  Future<Map<String, double>> getCategoryTotalsForMonth(
+    int year,
+    int month,
   ) {
-    return sumMoney(
-      _expenses
-          .where((e) => e.category.id == categoryId)
-          .where((e) => isWithinRange(e.date, start, end))
-          .map((e) => e.amount),
+    return _repository.getCategoryTotals(
+      DateTime(year, month, 1),
+      DateTime(year, month + 1, 0, 23, 59, 59),
     );
   }
 
@@ -313,7 +333,11 @@ class ExpenseProvider extends ChangeNotifier {
 
       final start = DateTime(date.year, date.month, 1);
       final end = DateTime(date.year, date.month + 1, 0, 23, 59, 59);
-      final spent = totalExpenseForCategoryInRange(category.id, start, end);
+      final spent = await _repository.getTotalForCategory(
+        category.id,
+        start,
+        end,
+      );
 
       if (spent > limit) {
         final prefix = AppCurrencyFormat(prefs.currencyCode).prefix;

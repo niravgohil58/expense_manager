@@ -98,6 +98,17 @@ class IncomeRepository {
     return incomes;
   }
 
+  /// Total income in the date range, summed by the database.
+  Future<double> getTotalIncome(DateTime start, DateTime end) async {
+    final db = await _databaseHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT COALESCE(SUM(amount), 0) AS total FROM $_incomeTable '
+      'WHERE date >= ? AND date < ?',
+      [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
+    );
+    return fromMinor(rows.first['total'] as num);
+  }
+
   /// Returns a map of month (1..12) -> total incomes for [year] via a single aggregate query.
   Future<Map<int, double>> getMonthlyTotalsForYear(int year) async {
     final db = await _databaseHelper.database;

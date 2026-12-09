@@ -23,6 +23,9 @@ class BudgetsScreen extends StatefulWidget {
 class _BudgetsScreenState extends State<BudgetsScreen> {
   final Map<String, TextEditingController> _controllers = {};
 
+  /// Spent per category id for the month on screen (summed by the database).
+  Map<String, double> _spent = const {};
+
   @override
   void initState() {
     super.initState();
@@ -37,7 +40,17 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       await b.loadMonth(now.year, now.month);
       if (!mounted) return;
       _syncControllers(cats);
+      await _loadSpent();
     });
+  }
+
+  Future<void> _loadSpent() async {
+    final b = context.read<BudgetProvider>();
+    final spent = await context
+        .read<ExpenseProvider>()
+        .getCategoryTotalsForMonth(b.year, b.month);
+    if (!mounted) return;
+    setState(() => _spent = spent);
   }
 
   void _syncControllers(CategoryProvider cats) {
@@ -64,6 +77,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     if (!mounted) return;
     _syncControllers(context.read<CategoryProvider>());
     setState(() {});
+    await _loadSpent();
   }
 
   Future<void> _saveAll() async {
@@ -88,7 +102,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     final cf = AppCurrencyFormat(cc);
     final budget = context.watch<BudgetProvider>();
     final cats = context.watch<CategoryProvider>();
-    final expenseProv = context.watch<ExpenseProvider>();
 
     final monthLabel =
         MaterialLocalizations.of(context).formatMonthYear(DateTime(budget.year, budget.month));
@@ -154,9 +167,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       final cat = cats.enabledCategories[i];
                       _controllers.putIfAbsent(cat.id, () => TextEditingController());
                       final lim = budget.limits[cat.id];
-                      final start = DateTime(budget.year, budget.month, 1);
-                      final end = DateTime(budget.year, budget.month + 1, 0, 23, 59, 59);
-                      final spent = expenseProv.totalExpenseForCategoryInRange(cat.id, start, end);
+                      final spent = _spent[cat.id] ?? 0.0;
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: DesignConstants.spacingSm),

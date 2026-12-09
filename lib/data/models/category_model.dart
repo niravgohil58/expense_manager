@@ -36,6 +36,24 @@ class Category {
     };
   }
 
+  /// Builds the category from columns joined onto another row
+  /// (`categoryId`, `categoryName`, ...).
+  ///
+  /// A row whose category no longer exists falls back to an "Unknown"
+  /// placeholder, so every orphaned row maps to the same category.
+  factory Category.fromJoinedRow(Map<String, dynamic> map) {
+    return Category(
+      id: map['categoryId'] as String? ?? 'unknown',
+      name: map['categoryName'] as String? ?? 'Unknown',
+      iconCode: map['categoryIconCode'] as int? ?? 0xe402,
+      colorValue: map['categoryColorValue'] as int? ?? 0xFF90A4AE,
+      isEnabled: (map['categoryIsEnabled'] as int? ?? 1) == 1,
+      isSystem: (map['categoryIsSystem'] as int? ?? 0) == 1,
+      // The join carries no creation time.
+      createdAt: DateTime.now(),
+    );
+  }
+
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
       id: map['id'] as String,

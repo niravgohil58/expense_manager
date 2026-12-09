@@ -23,10 +23,11 @@ class ExpenseRepository {
     DatabaseHelper? dbHelper,
     Uuid? uuid,
     AccountRepository? accountRepository,
-  })  : _dbHelper = dbHelper ?? DatabaseHelper.instance,
-        _uuid = uuid ?? const Uuid(),
-        _accountRepository =
-            accountRepository ?? AccountRepository(dbHelper: dbHelper ?? DatabaseHelper.instance);
+  }) : _dbHelper = dbHelper ?? DatabaseHelper.instance,
+       _uuid = uuid ?? const Uuid(),
+       _accountRepository =
+           accountRepository ??
+           AccountRepository(dbHelper: dbHelper ?? DatabaseHelper.instance);
 
   static const String _expenseTable = 'expenses';
   static const String _transferTable = 'transfers';
@@ -86,7 +87,7 @@ class ExpenseRepository {
       LEFT JOIN categories c ON e.category = c.id
       ORDER BY e.date DESC
     ''');
-    
+
     return results.map((map) => Expense.fromMap(map)).toList();
   }
 
@@ -160,7 +161,8 @@ class ExpenseRepository {
   /// Get expense by id
   Future<Expense?> getExpenseById(String id) async {
     final db = await _dbHelper.database;
-    final results = await db.rawQuery('''
+    final results = await db.rawQuery(
+      '''
       SELECT 
         e.*,
         c.id as categoryId,
@@ -172,15 +174,21 @@ class ExpenseRepository {
       FROM $_expenseTable e
       LEFT JOIN categories c ON e.category = c.id
       WHERE e.id = ?
-    ''', [id]);
-    
+    ''',
+      [id],
+    );
+
     return results.isNotEmpty ? Expense.fromMap(results.first) : null;
   }
 
   /// Get expenses by date range
-  Future<List<Expense>> getExpensesByDateRange(DateTime start, DateTime end) async {
+  Future<List<Expense>> getExpensesByDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final db = await _dbHelper.database;
-    final results = await db.rawQuery('''
+    final results = await db.rawQuery(
+      '''
       SELECT 
         e.*,
         c.id as categoryId,
@@ -193,7 +201,9 @@ class ExpenseRepository {
       LEFT JOIN categories c ON e.category = c.id
       WHERE e.date >= ? AND e.date < ?
       ORDER BY e.date DESC
-    ''', [start.toIso8601String(), exclusiveEnd(end).toIso8601String()]);
+    ''',
+      [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
+    );
 
     return results.map((map) => Expense.fromMap(map)).toList();
   }
@@ -201,7 +211,8 @@ class ExpenseRepository {
   /// Get expenses by category
   Future<List<Expense>> getExpensesByCategory(Category category) async {
     final db = await _dbHelper.database;
-    final results = await db.rawQuery('''
+    final results = await db.rawQuery(
+      '''
       SELECT 
         e.*,
         c.id as categoryId,
@@ -214,7 +225,9 @@ class ExpenseRepository {
       LEFT JOIN categories c ON e.category = c.id
       WHERE e.category = ?
       ORDER BY e.date DESC
-    ''', [category.id]);
+    ''',
+      [category.id],
+    );
 
     return results.map((map) => Expense.fromMap(map)).toList();
   }
@@ -231,14 +244,17 @@ class ExpenseRepository {
     final db = await _dbHelper.database;
     final start = DateTime(year, 1, 1).toIso8601String();
     final end = DateTime(year + 1, 1, 1).toIso8601String();
-    final results = await db.rawQuery('''
+    final results = await db.rawQuery(
+      '''
       SELECT 
         CAST(strftime('%m', date) AS INTEGER) AS m,
         SUM(amount) AS total
       FROM $_expenseTable
       WHERE date >= ? AND date < ?
       GROUP BY m
-    ''', [start, end]);
+    ''',
+      [start, end],
+    );
 
     final map = <int, double>{};
     for (final row in results) {
@@ -251,32 +267,106 @@ class ExpenseRepository {
     return map;
   }
 
-  /// Get total expenses for a date range
+  /// Total expenses in the date range, summed by the database.
   Future<double> getTotalExpenses(DateTime start, DateTime end) async {
-    final expenses = await getExpensesByDateRange(start, end);
-    return sumMoney(expenses.map((e) => e.amount));
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT COALESCE(SUM(amount), 0) AS total FROM $_expenseTable '
+      'WHERE date >= ? AND date < ?',
+      [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
+    );
+    return fromMinor(rows.first['total'] as num);
   }
 
-  /// Get expenses grouped by category for a date range
+  /// Total spent per category id in the date range (categories with no
+  /// expenses are absent), summed by the database.
+  Future<Map<String, double>> getCategoryTotals(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT category, SUM(amount) AS total FROM $_expenseTable '
+      'WHERE date >= ? AND date < ? GROUP BY category',
+      [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
+    );
+    return {
+      for (final row in rows)
+        row['category'] as String: fromMinor(row['total'] as num),
+    };
+  }
+
+  /// Total spent in one category in the date range.
+  Future<double> getTotalForCategory(
+    String categoryId,
+    DateTime start,
+    DateTime end,
+  ) async {
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT COALESCE(SUM(amount), 0) AS total FROM $_expenseTable '
+      'WHERE category = ? AND date >= ? AND date < ?',
+      [
+        categoryId,
+        start.toIso8601String(),
+        exclusiveEnd(end).toIso8601String(),
+      ],
+    );
+    return fromMinor(rows.first['total'] as num);
+  }
+
+  /// Spending per category for the date range, largest first.
+  ///
+  /// Grouped and summed by the database; only one row per category comes
+  /// back. Rows whose category was deleted are merged under one "Unknown"
+  /// category.
   Future<Map<Category, double>> getExpensesByCategories(
     DateTime start,
     DateTime end,
   ) async {
-    final expenses = await getExpensesByDateRange(start, end);
-    // Summed in minor units; Category equality is by id.
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT
+        c.id as categoryId,
+        c.name as categoryName,
+        c.iconCode as categoryIconCode,
+        c.colorValue as categoryColorValue,
+        c.isEnabled as categoryIsEnabled,
+        c.isSystem as categoryIsSystem,
+        SUM(e.amount) AS total
+      FROM $_expenseTable e
+      LEFT JOIN categories c ON e.category = c.id
+      WHERE e.date >= ? AND e.date < ?
+      GROUP BY e.category
+    ''',
+      [start.toIso8601String(), exclusiveEnd(end).toIso8601String()],
+    );
+
+    // Orphaned rows share one placeholder category, so merge them in minor
+    // units; Category equality is by id.
     final minorTotals = <Category, int>{};
-    for (final expense in expenses) {
+    for (final row in rows) {
       minorTotals.update(
-        expense.category,
-        (total) => total + toMinor(expense.amount),
-        ifAbsent: () => toMinor(expense.amount),
+        Category.fromJoinedRow(row),
+        (total) => total + (row['total'] as num).round(),
+        ifAbsent: () => (row['total'] as num).round(),
       );
     }
-    return minorTotals.map((c, total) => MapEntry(c, fromMinor(total)));
+    // Sorted after merging, because merging can change the order.
+    final sorted = minorTotals.entries.toList()
+      ..sort((a, b) {
+        final byTotal = b.value.compareTo(a.value);
+        return byTotal != 0 ? byTotal : a.key.name.compareTo(b.key.name);
+      });
+    return {for (final e in sorted) e.key: fromMinor(e.value)};
   }
 
   /// Reads the stored row for [id] inside [txn]; the in-memory list may be stale.
-  Future<Map<String, Object?>> _storedExpense(Transaction txn, String id) async {
+  Future<Map<String, Object?>> _storedExpense(
+    Transaction txn,
+    String id,
+  ) async {
     final rows = await txn.query(
       _expenseTable,
       columns: ['amount', 'accountId', 'attachmentPath'],
@@ -299,7 +389,11 @@ class ExpenseRepository {
         stored['accountId'] as String,
         fromMinor(stored['amount'] as num),
       );
-      await _accountRepository.applyBalanceDeltaTxn(txn, updated.accountId, -updated.amount);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        updated.accountId,
+        -updated.amount,
+      );
       await txn.update(
         _expenseTable,
         updated.toMap(),
@@ -349,7 +443,11 @@ class ExpenseRepository {
     );
     await _dbHelper.transaction((txn) async {
       await txn.insert(_transferTable, transfer.toMap());
-      await _accountRepository.applyBalanceDeltaTxn(txn, fromAccountId, -amount);
+      await _accountRepository.applyBalanceDeltaTxn(
+        txn,
+        fromAccountId,
+        -amount,
+      );
       await _accountRepository.applyBalanceDeltaTxn(txn, toAccountId, amount);
     });
     return transfer;

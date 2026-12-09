@@ -114,8 +114,11 @@ class AccountRepository {
 
   /// Get total balance across all accounts
   Future<double> getTotalBalance() async {
-    final accounts = await getAllAccounts();
-    return sumMoney(accounts.map((a) => a.balance));
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT COALESCE(SUM(balance), 0) AS total FROM $_tableName',
+    );
+    return fromMinor(rows.first['total'] as num);
   }
 
   /// Add new account

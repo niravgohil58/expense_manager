@@ -1,10 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors/app_exceptions.dart';
-import '../../core/money/money.dart';
 import '../../data/models/income_model.dart';
-import '../../data/query/date_bounds.dart';
 import '../../data/query/income_filters.dart';
 import '../../data/repositories/income_repository.dart';
 import 'account_provider.dart';
@@ -37,17 +37,39 @@ class IncomeProvider extends ChangeNotifier {
   String? get error => _error;
   IncomeFilters get incomeFilters => _incomeListFilters;
 
-  /// Calculate total income for current month
+  double _currentMonthTotal = 0;
+
+  /// First day of the month [_currentMonthTotal] was computed for.
+  DateTime? _monthTotalFor;
+  bool _monthTotalRefreshing = false;
+
+  /// Total income this month, summed by the database on each load.
+  ///
+  /// If the calendar month rolls over while the app stays open, the next read
+  /// returns the old figure once and refreshes in the background.
   double get currentMonthTotal {
     final now = DateTime.now();
-    final start = DateTime(now.year, now.month, 1);
-    final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+    final seen = _monthTotalFor;
+    if (!_monthTotalRefreshing &&
+        (seen == null || seen.year != now.year || seen.month != now.month)) {
+      unawaited(_reloadMonthTotal().then((_) => notifyListeners()));
+    }
+    return _currentMonthTotal;
+  }
 
-    return sumMoney(
-      _incomes
-          .where((income) => isWithinRange(income.date, start, end))
-          .map((income) => income.amount),
-    );
+  Future<void> _reloadMonthTotal() async {
+    _monthTotalRefreshing = true;
+    try {
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month, 1);
+      final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+      _currentMonthTotal = await _repository.getTotalIncome(start, end);
+      _monthTotalFor = start;
+    } catch (e) {
+      debugPrint('[IncomeProvider] month total failed: $e');
+    } finally {
+      _monthTotalRefreshing = false;
+    }
   }
 
   /// Incomes in [month] of [year] (reports / analytics).
@@ -95,6 +117,7 @@ class IncomeProvider extends ChangeNotifier {
       _incomes = await _repository.getAllIncomes();
       _incomes.sort((a, b) => b.date.compareTo(a.date));
       await _reloadIncomeListQuery();
+      await _reloadMonthTotal();
     } catch (e) {
       _error = 'Failed to load incomes: $e';
     } finally {

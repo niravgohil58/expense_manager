@@ -31,15 +31,7 @@ class Expense {
     return Expense(
       id: map['id'] as String,
       amount: fromMinor(map['amount'] as num),
-      category: Category(
-        id: map['categoryId'] as String? ?? 'unknown',
-        name: map['categoryName'] as String? ?? 'Unknown',
-        iconCode: map['categoryIconCode'] as int? ?? 0xe402, // Default to other
-        colorValue: map['categoryColorValue'] as int? ?? 0xFF90A4AE, // Default to grey
-        isEnabled: (map['categoryIsEnabled'] as int? ?? 1) == 1,
-        isSystem: (map['categoryIsSystem'] as int? ?? 0) == 1,
-        createdAt: DateTime.now(), // Placeholder as it's a join
-      ),
+      category: Category.fromJoinedRow(map),
       accountId: map['accountId'] as String,
       date: DateTime.parse(map['date'] as String),
       note: map['note'] as String?,
